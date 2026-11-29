@@ -873,7 +873,7 @@ describe('ui/ext_messages', function()
         ^                         |
         {1:~                        }|*4
       ]],
-      showmode = { { '-- INSERT --recording @q', 5, 'ModeMsg' } },
+      showmode = { { '-- INSERT -- recording @q', 5, 'ModeMsg' } },
     }
 
     feed('<esc>')
@@ -2223,6 +2223,26 @@ describe('ui/builtin messages', function()
     eq({ 'notification', 'echo-done', {} }, n.next_msg(1000))
     screen:expect([[
       ^                                                            |
+      {1:~                                                           }|*5
+                                                                  |
+    ]])
+  end)
+
+  it('pending hit-enter prompt is not cleared by a forced redraw', function()
+    command('normal! ix')
+    command('enew | au BufUnload <buffer> redrawstatus')
+    feed(':q<CR>')
+    screen:expect([[
+                                                                  |
+      {1:~                                                           }|*2
+      {3:                                                            }|
+      {9:E37: No write since last change}                             |
+      {9:E162: No write since last change for buffer "[No Name]"}     |
+      {6:Press ENTER or type command to continue}^                     |
+    ]])
+    feed('<CR>')
+    screen:expect([[
+      ^x                                                           |
       {1:~                                                           }|*5
                                                                   |
     ]])
