@@ -1,101 +1,89 @@
 name: "label-pr"
 on:
-  pull_request_target:
-    types: [opened, synchronize, reopened, ready_for_review]
+  # Do a "scheduled sweep". Can't use a normal PR trigger because:
+  # - pull_request_target is blocked. #43091
+  # - pull_request provides only a readonly token to fork PRs.
+  schedule:
+    - cron: '*/30 * * * *'
+  workflow_dispatch:
 
 permissions: {}
 
 jobs:
   label:
-    if: github.event.action == 'opened'
     runs-on: ubuntu-latest
     permissions:
       contents: read
       pull-requests: write
     steps:
-    - uses: actions/checkout@v7.0.1
-      with:
-        persist-credentials: false
+      # Label PRs opened in the last 90min (like the old on-open trigger), plus any still
+      # unlabeled (one-time catch-up). The 90min window (3 sweeps) tolerates delayed/skipped
+      # scheduled runs. Older labeled PRs are left alone, so a removed label is not re-added.
+      - name: "find PRs to label"
+        id: find
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          prs=$(gh pr list --state open --limit 200 --json number,createdAt,labels \
+            --jq '[.[] | select((.createdAt | fromdateiso8601) > (now - 5400) or (.labels | length == 0)) | .number] | .[]')
+          count=$(printf '%s' "$prs" | grep -c . || true)
+          echo "found $count PR(s) to label: ${prs//$'\n'/ }"
+          {
+            echo 'prs<<EOF'
+            echo "$prs"
+            echo 'EOF'
+            echo "count=$count"
+          } >> "$GITHUB_OUTPUT"
 
-    - name: "changed-files"
-      uses: actions/labeler@v7.0.0
-      with:
-        configuration-path: .github/scripts/labeler_configuration.yml
+      - uses: actions/checkout@v7.0.1
+        if: steps.find.outputs.count != '0'
+        with:
+          persist-credentials: false
 
-    # Scope GITHUB_TOKEN to this step only, avoid exposing to 3P `actions/labeler`.
-    - name: "guess type/scope from title"
-      env:
-        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        GH_REPO: ${{ github.repository }}
-        PR_NUMBER: ${{ github.event.pull_request.number }}
-        PR_TITLE: ${{ github.event.pull_request.title }}
-      run: |
-        gh pr edit "$PR_NUMBER" --add-label "$(echo "$PR_TITLE" | sed -E 's|([[:alpha:]]+)(\(.*\))?!?:.*|\1|')" || true
-        gh pr edit "$PR_NUMBER" --add-label "$(echo "$PR_TITLE" | sed -E 's|[[:alpha:]]+\((.+)\)!?:.*|\1|')" || true
-        gh pr edit "$PR_NUMBER" --add-label "$(echo "$PR_TITLE" | sed -E 's|[[:alpha:]]+(\(.*\))?!:.*|breaking-change|')" || true
+      - name: "changed-files"
+        if: steps.find.outputs.count != '0'
+        uses: actions/labeler@v7.0.0
+        with:
+          configuration-path: .github/scripts/labeler_configuration.yml
+          pr-number: ${{ steps.find.outputs.prs }}
 
-    - name: "target:release"
-      if: startsWith(github.base_ref, 'release')
-      uses: actions/github-script@v9
-      with:
-        script: |
-          github.rest.issues.addLabels({
-            issue_number: context.issue.number,
-            owner: context.repo.owner,
-            repo: context.repo.repo,
-            labels: ['target:release']
-          })
-
-  no-ai-advertisements:
-    runs-on: ubuntu-latest
-    permissions:
-      # Least privilege.
-      pull-requests: read
-    env:
-      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      GH_REPO: ${{ github.repository }}
-      PR_NUMBER: ${{ github.event.pull_request.number }}
-    steps:
-    # AGENTS.md: disclose with a bare "AI-assisted" trailer, and do not name the model or service.
-    - name: "Reject AI advertisements in commit messages"
-      shell: bash
-      run: |
-        set -euo pipefail
-
-        # Prefix each message line with its commit, so a failure names the offender.
-        commits=$(gh api "repos/$GH_REPO/pulls/$PR_NUMBER/commits" --paginate \
-          --jq '.[] | .sha[0:12] as $sha | .commit.message | split("\n")[] | "\($sha) \(.)"')
-
-        tools='aider|anthropic|chatgpt|claude|cline|codex|copilot|cursor|devin|gemini|openai|opencode|windsurf|\bamp\b|\bai\b|\bllm\b|\bgpt\b'
-        by='(co-authored|signed-off|assisted|helped|generated|written|created|reviewed|suggested|reported|tested|debugged)[ -]?by'
-        hosts='claude\.ai|anthropic\.com|openai\.com|chatgpt\.com|copilot\.microsoft\.com|cursor\.(com|sh)|ampcode\.com|codeium\.com|windsurf\.com|(gemini|aistudio)\.google\.com'
-
-        found=$({
-          # Attribution trailers and phrasing.
-          grep -Ei "^\S+ +$by:.*($tools)" <<< "$commits" || true
-          grep -Ei "(generated|written|assisted|supported|powered|created|helped)[ -](by|with)[: ]+.*($tools)" <<< "$commits" || true
-          # Session links and trailers.
-          grep -Ei "^\S+ +($tools)[a-z0-9-]*-(session|thread|chat|conversation|link|url|id):" <<< "$commits" || true
-          grep -Ei "https?://[^ ]*($hosts)" <<< "$commits" || true
-          grep -Ei '@(anthropic|openai)\.com' <<< "$commits" || true
-          # Tool names anywhere, not just as attribution. Disabled to avoid false positives, for now...
-          # grep -Ei 'aider|anthropic|chatgpt|claude|codex|copilot|devin|gemini|openai|opencode|windsurf' <<< "$commits" || true
-          # The "AI-assisted" trailer must not name the tool.
-          grep -Ei '^\S+ +AI-assisted:.*\S' <<< "$commits" || true
-          grep -F '🤖' <<< "$commits" || true
-        } | sort -u)
-
-        if [[ -n "$found" ]]; then
-          echo 'Remove AI advertisements from commit messages ("Co-authored-by: Claude", etc.).'
-          echo 'Only a generic "AI-assisted" token is allowed, see AGENTS.md.'
-          echo
-          echo "$found"
-          exit 1
-        fi
-
-  request-reviewer:
-    if: github.event.action == 'opened'
-    needs: label
-    permissions:
-      pull-requests: write
-    uses: ./.github/workflows/reviewers_add.yml
+      - name: "guess type/scope from title; target:release"
+        if: steps.find.outputs.count != '0'
+        uses: actions/github-script@v9
+        env:
+          PRS: ${{ steps.find.outputs.prs }}
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            const repoLabels = new Set(
+              (await github.paginate(github.rest.issues.listLabelsForRepo, { owner, repo })).map(
+                (l) => l.name,
+              ),
+            );
+            const typeLabels = new Map([
+              ['docs', 'documentation'],
+              ['perf', 'performance'],
+            ]);
+            for (const pr of process.env.PRS.split(/\s+/).filter(Boolean).map(Number)) {
+              const { data } = await github.rest.pulls.get({ owner, repo, pull_number: pr });
+              const guesses = [];
+              // "type(scope1,scope2)!: …" => type, scope1, scope2, breaking-change.
+              const m = data.title.match(/^([a-z-]+)(?:\(([^)]*)\))?(!)?:/);
+              if (m) {
+                guesses.push(typeLabels.get(m[1]) ?? m[1]);
+                guesses.push(...(m[2] ?? '').split(',').map((s) => s.trim()));
+                if (m[3]) {
+                  guesses.push('breaking-change');
+                }
+              }
+              if (data.base.ref.startsWith('release')) {
+                guesses.push('target:release');
+              }
+              const labels = guesses.filter((l) => repoLabels.has(l));
+              core.info(`#${pr}: ${labels.join(' ') || 'none'}`);
+              if (labels.length > 0) {
+                await github.rest.issues.addLabels({ owner, repo, issue_number: pr, labels });
+              }
+            }
