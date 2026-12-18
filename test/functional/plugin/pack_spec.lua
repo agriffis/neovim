@@ -15,11 +15,20 @@ local pcall_err = t.pcall_err
 local exec_lua = n.exec_lua
 
 -- Helpers ====================================================================
--- Installed plugins ----------------------------------------------------------
-
+-- Paths ----------------------------------------------------------------------
 local function pack_get_dir()
   return vim.fs.joinpath(fn.stdpath('data'), 'site', 'pack', 'core', 'opt')
 end
+
+local function get_lock_path()
+  return vim.fs.joinpath(fn.stdpath('config'), 'nvim-pack-lock.json')
+end
+
+local function get_other_lock_path()
+  return vim.fs.joinpath(fn.stdpath('state'), 'test-pack-lock')
+end
+
+-- Installed plugins ----------------------------------------------------------
 
 local function pack_get_plug_path(plug_name)
   return vim.fs.joinpath(pack_get_dir(), plug_name)
@@ -322,6 +331,13 @@ local function watch_events(event)
   end)
 end
 
+local function assert_no_usage()
+  eq(true, vim.uv.fs_stat(pack_get_dir()) == nil)
+  eq(true, vim.uv.fs_stat(get_lock_path()) == nil)
+  local opt_packlockfile = api.nvim_get_option_value('packlockfile', { scope = 'global' })
+  eq(true, vim.uv.fs_stat(opt_packlockfile) == nil)
+end
+
 --- Input is array of  { suffix, kind, name, version, active, user_data }
 --- @param log_compact ([string,string,string,string,boolean,any])[]
 local function assert_packchanged(log_compact)
@@ -445,14 +461,6 @@ local function is_jit()
   return exec_lua('return package.loaded.jit ~= nil')
 end
 
-local function get_lock_path()
-  return vim.fs.joinpath(fn.stdpath('config'), 'nvim-pack-lock.json')
-end
-
-local function get_other_lock_path()
-  return vim.fs.joinpath(fn.stdpath('state'), 'test-pack-lock')
-end
-
 --- @return {plugins:table<string, {rev:string, src:string, version?:string}>}
 local function get_lock_tbl()
   return vim.json.decode(fn.readblob(get_lock_path()))
@@ -533,6 +541,9 @@ describe('vim.pack', function()
       eq(false, pack_exists('basic'))
       eq(false, pack_exists('defbranch'))
       eq({ plugins = {} }, get_lock_tbl())
+      -- - Yet the plugin directory should be created as `vim.pack` is used
+      --   (matters for `:che vim.pack`)
+      eq(true, vim.uv.fs_stat(pack_get_dir()) ~= nil)
 
       local confirm_msg_lines = ([[
         These plugins will be installed:
@@ -556,6 +567,7 @@ describe('vim.pack', function()
       vim_pack_add({ repos_src.basic })
       eq(false, pack_exists('basic'))
       eq({ plugins = {} }, get_lock_tbl())
+      eq(true, vim.uv.fs_stat(pack_get_dir()) ~= nil)
 
       -- Should ask for confirm twice: during lockfile sync and inside
       -- `vim.pack.add()` (i.e. not confirming during lockfile sync has
@@ -754,7 +766,7 @@ describe('vim.pack', function()
       eq(lockfile_fs_stat.mtime, vim.uv.fs_stat(get_lock_path()).mtime)
     end)
 
-    it('handles lockfile during install errors', function()
+    it('handles lockfile during regular install errors', function()
       local repo_not_exist = 'file://' .. repo_get_path('does-not-exist')
       pcall_err(exec_lua, function()
         vim.pack.add({
@@ -774,6 +786,19 @@ describe('vim.pack', function()
         },
       }
       eq(ref_lockfile, get_lock_tbl())
+    end)
+
+    it('handles lockfile during lockfile sync errors', function()
+      local bad_lockfile = { plugins = { basic = { rev = '1234', src = 'does-not-exist' } } }
+      local lockfile_text = vim.json.encode(bad_lockfile, { indent = '  ', sort_keys = true })
+      fn.writefile(vim.split(lockfile_text, '\n'), get_lock_path())
+
+      vim_pack_add({})
+      matches('`basic`.*fatal', n.exec_capture('messages'))
+      -- Should update lockfile content to be aligned with what's on the disk
+      eq(get_lock_tbl(), { plugins = {} })
+      eq(false, pack_exists('basic'))
+      eq(exec_lua('return vim.pack.get()'), {})
     end)
 
     it('regenerates manually deleted lockfile', function()
@@ -2194,6 +2219,7 @@ describe('vim.pack', function()
       eq(1, exec_lua('return #_G.confirm_log'))
       -- - Should checkout `version='main'` as it says in the lockfile
       pack_assert_content('fetch', 'return "fetch new 2"')
+      matches('`fetch`.*fatal', n.exec_capture('messages'))
 
       -- Should regenerate absent lockfile (from present plugins)
       vim.fs.rm(get_lock_path())
@@ -2314,6 +2340,13 @@ describe('vim.pack', function()
 
     it('returns list with necessary data', function()
       local basic_data, defbranch_data, plugindirs_data
+
+      -- `git branch` must list branches one per line regardless of `column.ui`.
+      exec_lua([[
+        vim.env.GIT_CONFIG_COUNT = '1'
+        vim.env.GIT_CONFIG_KEY_0 = 'column.ui'
+        vim.env.GIT_CONFIG_VALUE_0 = 'always,dense'
+      ]])
 
       -- Should work just after installation
       exec_lua(function()
@@ -2696,5 +2729,17 @@ describe('vim.pack', function()
       end)
       eq('', n.exec_capture('messages'))
     end)
+  end)
+
+  it('creates side effects only if needed', function()
+    assert_no_usage()
+    exec_lua('vim.pack.add({})')
+    assert_no_usage()
+    exec_lua('vim.pack.update({})')
+    assert_no_usage()
+    exec_lua('vim.pack.del({})')
+    assert_no_usage()
+    exec_lua('vim.pack.get({})')
+    assert_no_usage()
   end)
 end)
