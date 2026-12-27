@@ -58,9 +58,10 @@ local function parse_group(item)
 end
 
 --- Parses |b:match_words|.
+---@param only_default boolean
 ---@return nvim.matchit.Group[]
-local function get_groups()
-  local words = vim.b.match_words or '' ---@type string
+local function get_groups(only_default)
+  local words = not only_default and vim.b.match_words or '' ---@type string
   if words ~= '' and not words:find(':') then
     words = api.nvim_eval(words)
   end
@@ -102,9 +103,10 @@ end
 ---@param middle string
 ---@param close string
 ---@param flags string
+---@param stop_line? integer
 ---@return [integer, integer]? target (1,0)-indexed position
 ---@return integer? end_col last column of the target
-local function search(pos, open, middle, close, flags)
+local function search(pos, open, middle, close, flags, stop_line)
   local view = fn.winsaveview()
   api.nvim_win_set_cursor(0, pos)
   local skip = get_skip()
@@ -112,7 +114,7 @@ local function search(pos, open, middle, close, flags)
   if skip ~= '' and fn.eval(skip) == 1 then
     skip = ''
   end
-  local found = fn.searchpairpos(open, middle, close, flags, skip)
+  local found = fn.searchpairpos(open, middle, close, flags, skip, stop_line or 0)
   fn.winrestview(view)
   if found[1] > 0 then
     local all = any(middle == '' and { open, close } or { open, middle, close })
@@ -121,12 +123,21 @@ local function search(pos, open, middle, close, flags)
   end
 end
 
+---@param range Range4
+---@return [integer, integer] target (1,0)-indexed position
+---@return integer end_col last column of the target
+local function to_target(range)
+  return { range[1] + 1, range[2] }, range[4] - 1
+end
+
 --- Finds the delimiter that |%| or |g%| goes to.
 ---@param dir 1|-1
 ---@return [integer, integer]? target (1,0)-indexed position
 ---@return integer? end_col last column of the target
 local function find(dir)
-  local groups, case = get_groups(), get_case()
+  local lnum, col = unpack(api.nvim_win_get_cursor(0)) ---@type integer, integer
+  local words, index = match.get_words({ lnum, col })
+  local groups, case = get_groups(words ~= nil), get_case()
   local all = {} ---@type string[]
   for _, group in ipairs(groups) do
     for _, pattern in ipairs(group) do
@@ -139,7 +150,6 @@ local function find(dir)
 
   -- Get the delimiter that ends after the cursor and starts closest to it, or the next one.
   local line = api.nvim_get_current_line()
-  local lnum, col = unpack(api.nvim_win_get_cursor(0)) ---@type integer, integer
   local pattern = any(all) .. case
   local around = ([[^.*\%%<%dc\zs%s\%%>%dc]]):format(col + 2, pattern, col + 1)
   local found = fn.matchstrpos(line, around)
@@ -147,6 +157,13 @@ local function find(dir)
     found = fn.matchstrpos(line, pattern, col, 1)
   end
   local from, to = found[2], found[3] ---@type integer, integer
+  if words and index then
+    -- Prefer the word to a delimiter that is as close.
+    local start = words[index][2]
+    if from < 0 or start <= from and from > col or start >= from and start <= col then
+      return to_target(words[(index - 1 + dir) % #words + 1])
+    end
+  end
   if from < 0 then
     return
   end
@@ -186,8 +203,9 @@ end
 ---@return [integer, integer]? target (1,0)-indexed position
 ---@return integer? end_col last column of the target
 local function find_outer(pos, dir)
+  local word = match.get_outer_word(pos, dir)
   local open, middle, close = {}, {}, {} ---@type string[], string[], string[]
-  for _, group in ipairs(get_groups()) do
+  for _, group in ipairs(get_groups(word ~= nil)) do
     for i, pattern in ipairs(group) do
       local list = i == 1 and open or i == #group and close or middle
       list[#list + 1] = expand(pattern, group.ref)
@@ -198,7 +216,23 @@ local function find_outer(pos, dir)
     close[#close + 1] = '\\V' .. last .. '\\m'
   end
   local case, flags = get_case(), dir == 1 and 'W' or 'bW'
-  return search(pos, any(open) .. case, any(middle) .. case, any(close) .. case, flags)
+  local target, end_col = search(
+    pos,
+    any(open) .. case,
+    any(middle) .. case,
+    any(close) .. case,
+    flags,
+    word and word[1] + 1 or nil
+  )
+  -- A bracket can be a part of the word.
+  local is_word_closer = word
+    and target
+    and (dir == 1 and word[2] < target[2] or dir == -1 and word[4] > target[2])
+  -- The other delimiter is closer if it is in another line, because of the limit for the search.
+  if word and (not target or target[1] == word[1] + 1 and is_word_closer) then
+    return to_target(word)
+  end
+  return target, end_col
 end
 
 --- Moves the cursor to a delimiter, which is included after an operator.

@@ -267,6 +267,8 @@ b:match_words	Comma-separated list of groups. Each group is a
 		If there is no ":", the value is an expression that returns
 		the list.
 
+		See |matchit-queries| for an alternative with treesitter.
+
                                                           *b:match_ignorecase*
 b:match_ignorecase
 		Whether to ignore case, instead of 'ignorecase'.
@@ -279,6 +281,39 @@ b:match_skip	Expression to ignore a match at the cursor, like {skip} for
 		    r:{pattern}	text before and at the cursor matches
 		The uppercase letters "S", "T" and "R" are for text that does
 		not match. The default is "s:comment\|string".
+
+
+TREESITTER QUERIES                                            *matchit-queries*
+
+With |treesitter-highlight|, words can be defined by a `match.scm` query (see
+|treesitter-query|) instead of |b:match_words|. This is more reliable: for
+example, words in comments and strings are never found. Nvim includes such
+queries for C and Lua. |b:match_words| is still used for code with syntax
+errors.
+
+`@match` is a word, and `@match.scope` is a node that contains a group. Each
+word belongs to the closest scope around it. For example, this matches "if",
+"else" and "end" in Lua: >query
+    (if_statement) @match.scope
+    ["if" "else" "end"] @match
+<
+If a word is also used for something else, add its parent. For example, Python
+has "if" and "else" in expressions such as "b if c else d", too: >query
+    (if_statement) @match.scope
+    (if_statement "if" @match)
+    (else_clause "else" @match)
+<
+Other words can be in a named group, which has its own scope. Only |matchit-%|
+and |g%| use it, so that these words are not in the way of |[%| and |]%|. For
+example, this goes from "return" to "end", but not from "if" to
+"return": >query
+    (if_statement) @match.block.scope
+    ["return" "end"] @match.block
+<
+If a word such as "end" is in both, |matchit-%| uses `@match`.
+
+To use |b:match_words| instead, add an empty query file to your 'runtimepath',
+for example `queries/lua/match.scm` in your |config| directory.
 
 ==============================================================================
 Builtin plugin: difftool                                            *difftool*
