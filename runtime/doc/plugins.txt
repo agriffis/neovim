@@ -288,8 +288,8 @@ TREESITTER QUERIES                                            *matchit-queries*
 With |treesitter-highlight|, words can be defined by a `match.scm` query (see
 |treesitter-query|) instead of |b:match_words|. This is more reliable: for
 example, words in comments and strings are never found. Nvim includes such
-queries for C and Lua. |b:match_words| is still used for code with syntax
-errors.
+queries for C, Lua, and code blocks in help files. |b:match_words| is still
+used for code with syntax errors.
 
 `@match` is a word, and `@match.scope` is a node that contains a group. Each
 word belongs to the closest scope around it. For example, this matches "if",

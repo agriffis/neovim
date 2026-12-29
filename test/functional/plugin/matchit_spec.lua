@@ -268,6 +268,23 @@ describe('nvim.matchit', function()
       check('%', { { 2, 0 }, { 3, 0 } })
     end)
 
+    it('finds code blocks in help files', function()
+      start('vimdoc', { 'Example: >lua', '    do', '    end', '<', '', 'Example: >', '    a', 'b' })
+      check('%', { { 1, 9 }, { 4, 0 } })
+      jump('%', { 1, 0 }, { 4, 0 })
+      check('%', { { 2, 4 }, { 3, 4 } })
+      jump('2[%', { 3, 4 }, { 1, 9 })
+      check('%', { { 6, 9 } })
+      -- The first code block has no "<".
+      start(
+        'vimdoc',
+        { 'First: >', '    a', 'Second: >', '    b', '<', '', '- item: >', '    c', '<' }
+      )
+      check('%', { { 1, 7 } })
+      check('%', { { 3, 8 }, { 5, 0 } })
+      check('%', { { 7, 8 }, { 9, 0 } })
+    end)
+
     it('uses b:match_words with syntax errors or an empty query', function()
       command([[let b:match_words = '\<foo\>:\<bar\>']])
       start('lua', { 'do foo() bar() end' })
