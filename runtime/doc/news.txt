@@ -117,10 +117,14 @@ PERFORMANCE
 • |vim.hl.range()| is faster when called many times, as it no longer switches
   context.
 • Diagnostic highlights update faster when editing with multiple cursors.
+• |matchparen| is faster with |treesitter-highlight| if there are many brackets.
 
 PLUGINS
 
-• todo
+• |matchit| is now written in Lua, and is faster. To use the legacy Vimscript
+  plugin instead: >vim
+    packadd matchit
+<
 
 LIFECYCLE
 
