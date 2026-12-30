@@ -182,7 +182,8 @@ end
 ---@see |vim.system()|
 function M.open(path, opt)
   vim.validate('path', path, 'string')
-  if not vim.uri.parse(path) then
+  -- XXX: Support URLs that vim.uri.parse rejects (e.g. AT URIs).
+  if not vim._core.path_is_url(path) and not vim.uri.parse(path) then
     path = vim.fs.normalize(path)
   end
 
@@ -201,9 +202,13 @@ function M.open(path, opt)
     if open_cmd[1] == 'xdg-open' then
       job_opt.stdout = false
       job_opt.stderr = false
-    elseif open_cmd[1] == 'cmd.exe' and not path:find('[%s"]') then
-      -- Escape cmd.exe special chars, unless libuv quotes the arg (it has whitespace or '"').
-      path = path:gsub('([&|<>^%%!])', '^%1')
+    elseif open_cmd[1] == 'cmd.exe' then
+      -- libuv escapes '"' as '\"', which cmd.exe treats as a closing quote.
+      path = path:gsub('"', '%%22')
+      if not path:find('[ \t]') then
+        -- Escape cmd.exe special chars, unless libuv quotes the arg (it has space or tab).
+        path = path:gsub('([&|<>^%%!])', '^%1')
+      end
     end
     cmd = vim.list_extend(open_cmd, { path })
   end

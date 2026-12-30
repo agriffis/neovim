@@ -1073,7 +1073,15 @@ bool terminal_enter(void)
   if (s->close) {
     s->term->refcount++;
   }
+
+  buf_T *term_buf = handle_get_buffer(s->term->buf_handle);
+  CtxSwitch cs = { 0 };
+  if (term_buf != NULL && term_buf != curbuf) {  // Ensure TermLeave happens in the correct buffer.
+    ctx_switch(&cs, NULL, NULL, term_buf, 0);
+  }
   apply_autocmds(EVENT_TERMLEAVE, NULL, NULL, false, curbuf);
+  ctx_restore(&cs);
+
   if (s->close) {
     s->term->refcount--;
     const handle_T buf_handle = s->term->buf_handle;  // Callback may free s->term.
