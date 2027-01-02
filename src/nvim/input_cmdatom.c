@@ -894,7 +894,8 @@ void atom_typed_add(const uint8_t *chars, size_t len)
 /// into typeahead and will be collected again (ungetchars()).
 void atom_typed_del(size_t len)
 {
-  if (mc_replaying() || !atom_typed_collecting()) {
+  if (mc_replaying() || !atom_typed_collecting()
+      || cmdline_star > 0) {  // Don't delete inputsecret() keys.
     return;
   }
   kv_size(typed.keys) -= MIN(len, kv_size(typed.keys));
@@ -1421,7 +1422,7 @@ static void atom_ins_push(const InsSession *session, bool cascade)
     atom_free(&atom);
     return;
   }
-  atom.text = get_last_insert_save();
+  atom.text = get_last_insert_save(true);
   atom.origin = session->origin;
   atom_push_raw(cascade, &atom);
 }

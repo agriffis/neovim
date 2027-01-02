@@ -61,7 +61,7 @@ If Nvim is built with LuaJIT, Lua code can be profiled via >lua
     -- Stop the session. Profile is written to /tmp/profile.
     require('jit.p').stop()
 
-See https://luajit.org/ext_profiler.html or the `p.lua` source for details: >
+See https://luajit.org/ext_profiler.html or the `p.lua` source for details: >vim
     :lua vim.cmd.edit(package.searchpath('jit.p', package.path))
 
 ==============================================================================
@@ -194,8 +194,8 @@ Only `false` and `nil` evaluate to "false" in Lua. All other values are "true".
 IMPORTING LUA MODULES                                        *lua-module-load*
 
 Modules are searched for under the directories specified in 'runtimepath' and
-|packages-runtimepath|, in the order they appear in the output of this command
->vim
+|packages-runtimepath|, in the order they appear in the output of this
+command >vim
     :echo nvim_list_runtime_paths()
 <
 Any "." in the module name is treated as a directory separator when searching.
@@ -252,8 +252,7 @@ command calls. The |lua-stdlib| modules, user modules, and anything else on
 The Lua print() function redirects its output to the Nvim message area, with
 arguments separated by " " (space) instead of "\t" (tab).
 
-                                                                  *:lua=* *:lua*
-:lua {chunk}
+:lua {chunk}                                                      *:lua=* *:lua*
     Executes Lua chunk {chunk}. If {chunk} starts with "=" the rest of the
     chunk is evaluated as an expression and printed. `:lua =expr` and `:=expr`
     are equivalent to `:lua print(vim.inspect(expr))`. |E5107| |E5108|
@@ -269,13 +268,16 @@ arguments separated by " " (space) instead of "\t" (tab).
     Executes buffer lines in {range} as Lua code. Unlike |:source|, this
     always treats the lines as Lua code.
 
-    Example: select the following code and type ":lua<Enter>" to execute it: >lua
+    Example: select the following code and type `:lua<Enter>` to execute it: >lua
         print(string.format(
             'unix time: %s', os.time()))
 <
-:lua << [trim] [{endmarker}]                                    *:lua-heredoc*
-{script}
-{endmarker}
+                                                                *:lua-heredoc*
+>
+    :lua << [trim] [{endmarker}]
+    {script}
+    {endmarker}
+<
     Executes Lua script {script} from within Vimscript. You can omit
     [endmarker] after the "<<" and use a dot "." after {script} (similar to
     |:append|, |:insert|). Refer to |:let-heredoc| for more information.
@@ -292,8 +294,7 @@ arguments separated by " " (space) instead of "\t" (tab).
     Note that the `local` variables will disappear when the block finishes.
     But not globals.
 
-                                                                      *:luado*
-:[range]luado {body}
+:[range]luado {body}                                                  *:luado*
     Executes Lua chunk "function(line, linenr) {body} end" for each buffer
     line in [range], where `line` is the current line text (without <EOL>),
     and `linenr` is the current line number. If the function returns a string
@@ -308,8 +309,7 @@ arguments separated by " " (space) instead of "\t" (tab).
         :lua bp = lpeg.P{ "(" * ((1 - lpeg.S"()") + lpeg.V(1))^0 * ")" }
         :luado if bp:match(line) then return "=>\t" .. line end
 <
-                                                                    *:luafile*
-:luafile {file}
+:luafile {file}                                                     *:luafile*
     Execute Lua script in {file}.
     The whole argument is used as the filename (like |:edit|), spaces do not
     need to be escaped. Alternatively you can |:source| Lua files.
@@ -495,7 +495,7 @@ wrapping.)
 
 Example: repeating timer
     1. Save this code to a file.
-    2. Execute it with ":luafile %". >lua
+    2. Execute it with `:luafile %`. >lua
 
     -- Create a timer handle (implementation detail: uv_timer_t).
     local timer = vim.uv.new_timer()
@@ -512,8 +512,8 @@ Example: repeating timer
 <
 Example: File-change detection                                    *watch-file*
     1. Save this code to a file.
-    2. Execute it with ":luafile %".
-    3. Use ":Watch %" to watch any file.
+    2. Execute it with `:luafile %`.
+    3. Use `:Watch %` to watch any file.
     4. Try editing the file from another text editor.
     5. Observe that the file reloads in Nvim (because on_change() calls
        |:checktime|). >lua
@@ -551,7 +551,7 @@ space. This means a million watches could result in 1GB of extra RAM usage.
 
 Example: TCP echo-server                                          *tcp-server*
     1. Save this code to a file.
-    2. Execute it with ":luafile %".
+    2. Execute it with `:luafile %`.
     3. Note the port number.
     4. Connect from any TCP client (e.g. "nc 0.0.0.0 36795"): >lua
 
@@ -631,7 +631,7 @@ vim.types                                                          *vim.types*
     key-value pairs: first maps possible values for |vim.type_idx| to
     human-readable strings, second maps human-readable type names to values
     for |vim.type_idx|. Currently contains pairs for `float`, `array` and
-        `dictionary` types.
+    `dictionary` types.
 
     Note: One must expect that values corresponding to `vim.types.float`,
     `vim.types.array` and `vim.types.dictionary` fall under only two following
@@ -640,6 +640,7 @@ vim.types                                                          *vim.types*
        properties of Lua tables this basically means “value is not `nil`”.
     2. For each value in `vim.types` table `vim.types[vim.types[value]]` is the
        same as `value`.
+
     No other restrictions are put on types, and it is not guaranteed that
     values corresponding to `vim.types.float`, `vim.types.array` and
     `vim.types.dictionary` will not change or that `vim.types` table will only
@@ -648,12 +649,12 @@ vim.types                                                          *vim.types*
                                                    *log_levels* *vim.log.levels*
 Log levels are one of the values defined in `vim.log.levels`:
 
-    vim.log.levels.DEBUG
-    vim.log.levels.ERROR
-    vim.log.levels.INFO
-    vim.log.levels.TRACE
-    vim.log.levels.WARN
-    vim.log.levels.OFF
+    - vim.log.levels.DEBUG
+    - vim.log.levels.ERROR
+    - vim.log.levels.INFO
+    - vim.log.levels.TRACE
+    - vim.log.levels.WARN
+    - vim.log.levels.OFF
 
 
 
@@ -732,8 +733,8 @@ vim.schedule({fn})                                            *vim.schedule()*
       • {fn}  (`fun()`)
 
     Return (multiple): ~
-        (`nil`) result
-        (`string?`) err Error message if scheduling failed, `nil` otherwise.
+      • (`nil`) result
+      • (`string?`) err Error message if scheduling failed, `nil` otherwise.
 
 vim.str_utf_end({str}, {index})                            *vim.str_utf_end()*
     Gets the distance (in bytes) from the last byte of the codepoint
@@ -882,8 +883,7 @@ vim.call({func}, {...})                                           *vim.call()*
     Equivalent to: >lua
         vim.fn[func]({...})
 <
-vim.cmd({command})
-    See |vim.cmd()|.
+- `vim.cmd({command})`: See |vim.cmd()|.
 
 vim.fn.{func}({...})                                                  *vim.fn*
     Invokes |vim-function| or |user-function| {func} with arguments {...}.
@@ -965,18 +965,18 @@ Vim options can be accessed through |vim.o|, which behaves like Vimscript
     Examples: ~
 
     To set a boolean toggle:
-        Vimscript: `set number`
-        Lua:       `vim.o.number = true`
+    - Vimscript: `set number`
+    - Lua:       `vim.o.number = true`
 
     To set a string value:
-        Vimscript: `set wildignore=*.o,*.a,__pycache__`
-        Lua:       `vim.o.wildignore = '*.o,*.a,__pycache__'`
-        Lua (alt): `vim.o.wildignore = { '*.o', '*.a', '__pycache__' }`
+    - Vimscript: `set wildignore=*.o,*.a,__pycache__`
+    - Lua:       `vim.o.wildignore = '*.o,*.a,__pycache__'`
+    - Lua (alt): `vim.o.wildignore = { '*.o', '*.a', '__pycache__' }`
 
     To set a key:value type option:
-        Vimscript: `set listchars=eol:~,space:-`
-        Lua:       `vim.o.listchars = 'eol:~,space:-'`
-        Lua (alt): `vim.o.listchars = { eol = '~', space = '-' }`
+    - Vimscript: `set listchars=eol:~,space:-`
+    - Lua:       `vim.o.listchars = 'eol:~,space:-'`
+    - Lua (alt): `vim.o.listchars = { eol = '~', space = '-' }`
 
 Similarly, there is |vim.bo| and |vim.wo| for setting buffer-scoped and
 window-scoped options. Note that this must NOT be confused with
@@ -995,15 +995,16 @@ offers object-oriented method for adding and removing entries.
     Examples: ~
 
     The following methods of setting a list-style option are equivalent:
-        In Vimscript: >vim
+    - In Vimscript: >vim
             set wildignore=*.o,*.a,__pycache__
 <
-        In Lua using `vim.o`: >lua
+    - In Lua using `vim.o`: >lua
             vim.o.wildignore = '*.o,*.a,__pycache__'
 <
-        In Lua using `vim.opt`: >lua
+    - In Lua using `vim.opt`: >lua
             vim.opt.wildignore = { '*.o', '*.a', '__pycache__' }
 <
+
     To replicate the behavior of |:set+=|, use: >lua
 
         vim.opt.wildignore:append { "*.pyc", "node_modules" }
@@ -1016,14 +1017,15 @@ offers object-oriented method for adding and removing entries.
 
         vim.opt.wildignore:remove { "node_modules" }
 <
+
     The following methods of setting a map-style option are equivalent:
-        In Vimscript: >vim
+    - In Vimscript: >vim
             set listchars=space:_,tab:>~
 <
-        In Lua using `vim.o`: >lua
+    - In Lua using `vim.o`: >lua
             vim.o.listchars = 'space:_,tab:>~'
 <
-        In Lua using `vim.opt`: >lua
+    - In Lua using `vim.opt`: >lua
             vim.opt.listchars = { space = '_', tab = '>~' }
 <
 
@@ -1033,13 +1035,13 @@ which is accessed through |vim.opt:get()|:
     Examples: ~
 
     The following methods of getting a list-style option are equivalent:
-        In Vimscript: >vim
+    - In Vimscript: >vim
             echo wildignore
 <
-        In Lua using `vim.o`: >lua
+    - In Lua using `vim.o`: >lua
             print(vim.o.wildignore)
 <
-        In Lua using `vim.opt`: >lua
+    - In Lua using `vim.opt`: >lua
             vim.print(vim.opt.wildignore:get())
 <
 
@@ -1509,8 +1511,8 @@ vim.keycode({keys}, {info})                                    *vim.keycode()*
       • {info}  (`boolean?`) Also return key-chord info.
 
     Return (multiple): ~
-        (`string`) Internal representation of the given `keys`.
-        (`table?`) List of parsed key-chords, each with fields:
+      • (`string`) Internal representation of the given `keys`.
+      • (`table?`) List of parsed key-chords, each with fields:
         • {key} (`string`) Key without modifiers. Example: `<C-A>` has
           `key="a"`.
         • {key_alt} (`string?`) Alternative spelling of `key`, or nil if There
@@ -1911,9 +1913,9 @@ vim.spairs({t})                                                 *vim.spairs()*
       • {t}  (`table`) Dict-like table
 
     Return (multiple): ~
-        (`fun(table: table<K, V>, index?: K):K, V`) |for-in| iterator over
+      • (`fun(table: table<K, V>, index?: K):K, V`) |for-in| iterator over
         sorted keys and their values
-        (`table`)
+      • (`table`)
 
     See also: ~
       • Based on
@@ -2303,8 +2305,8 @@ vim.wait({time}, {callback}, {interval}, {fast_only})             *vim.wait()*
                      processed.
 
     Return (multiple): ~
-        (`boolean`)
-        (`-1|-2?`)
+      • (`boolean`)
+      • (`-1|-2?`)
         • If callback returns `true` before timeout: `true, ...` (remaining
           callback results).
         • On timeout: `false, -1`
@@ -2649,11 +2651,11 @@ vim.filetype.match({args})                              *vim.filetype.match()*
                   to disambiguate the filetype.
 
     Return (multiple): ~
-        (`string?`) The matched filetype, if any.
-        (`function?`) A function `fun(buf: integer)` that modifies buffer
+      • (`string?`) The matched filetype, if any.
+      • (`function?`) A function `fun(buf: integer)` that modifies buffer
         state when called (for example, to set some filetype specific buffer
         variables).
-        (`boolean?`) true if a match was found by falling back to a generic
+      • (`boolean?`) true if a match was found by falling back to a generic
         filetype (i.e., ".conf"), which indicates the filetype should be set
         with `:setf FALLBACK conf`. See |:setfiletype|.
 
@@ -2868,9 +2870,9 @@ vim.fs.find({names}, {opts})                                   *vim.fs.find()*
                    directories (recursively).
 
     Return (multiple): ~
-        (`string[]`) Normalized paths |vim.fs.normalize()| of all matching
+      • (`string[]`) Normalized paths |vim.fs.normalize()| of all matching
         items.
-        (`string[]`) Errors collected while searching.
+      • (`string[]`) Errors collected while searching.
 
 vim.fs.joinpath({...})                                     *vim.fs.joinpath()*
     Concatenates partial paths (one absolute or relative path followed by zero
@@ -2976,9 +2978,9 @@ vim.fs.parents({start})                                     *vim.fs.parents()*
       • {start}  (`string`) Initial path.
 
     Return (multiple): ~
-        (`fun(_, dir: string): string?`) Iterator
-        (`nil`)
-        (`string?`)
+      • (`fun(_, dir: string): string?`) Iterator
+      • (`nil`)
+      • (`string?`)
 
 vim.fs.relpath({base}, {target}, {opts})                    *vim.fs.relpath()*
     Gets `target` path relative to `base`, or `nil` if `base` is not an
@@ -3206,9 +3208,9 @@ vim.hl.range({buf}, {ns}, {hlgroup}, {start}, {finish}, {opts})  *vim.hl.range()
                      before highlight is cleared
 
     Return (multiple): ~
-        (`uv.uv_timer_t?`) range_timer A timer which manages how much time the
+      • (`uv.uv_timer_t?`) range_timer A timer which manages how much time the
         highlight has left
-        (`fun()?`) range_clear A function which allows clearing the highlight
+      • (`fun()?`) range_clear A function which allows clearing the highlight
         manually. nil is returned if timeout is not specified
 
 
@@ -3404,8 +3406,8 @@ Iter:find({f})                                                   *Iter:find()*
       • {f}  (`V1|fun(v: V1, ...: V...): any`)
 
     Return (multiple): ~
-        (`V1?`)
-        (`V...`)
+      • (`V1?`)
+      • (`V...`)
 
 Iter:fold({init}, {f})                                           *Iter:fold()*
     Folds ("reduces") an iterator into a single value.         *Iter:reduce()*
@@ -3471,8 +3473,8 @@ Iter:last()                                                      *Iter:last()*
         Since: 0.10.0
 
     Return (multiple): ~
-        (`V1?`)
-        (`V...`)
+      • (`V1?`)
+      • (`V...`)
 
     See also: ~
       • |IterArray:rpeek()|
@@ -3526,8 +3528,8 @@ Iter:next()                                                      *Iter:next()*
         Since: 0.10.0
 
     Return (multiple): ~
-        (`V1?`)
-        (`V...`)
+      • (`V1?`)
+      • (`V...`)
 
 Iter:nth({n})                                                     *Iter:nth()*
     Gets the nth value of an iterator (and advances to it).
@@ -3556,8 +3558,8 @@ Iter:nth({n})                                                     *Iter:nth()*
              source is a |list-iterator|.
 
     Return (multiple): ~
-        (`V1?`)
-        (`V...`)
+      • (`V1?`)
+      • (`V...`)
 
 Iter:peek()                                                      *Iter:peek()*
     Gets the next value from the iterator without consuming it.
@@ -3580,8 +3582,8 @@ Iter:peek()                                                      *Iter:peek()*
         Since: 0.10.0
 
     Return (multiple): ~
-        (`V1?`)
-        (`V...`)
+      • (`V1?`)
+      • (`V...`)
 
 Iter:skip({n})                                                   *Iter:skip()*
     Skips `n` values of an iterator pipeline, or skips values while a
@@ -3763,8 +3765,8 @@ IterArray:pop()                                              *IterArray:pop()*
         Since: 0.10.0
 
     Return (multiple): ~
-        (`V1?`)
-        (`V...`)
+      • (`V1?`)
+      • (`V...`)
 
 IterArray:rev()                                              *IterArray:rev()*
     Reverses a |list-iterator| pipeline.
@@ -3805,8 +3807,8 @@ IterArray:rfind({f})                                       *IterArray:rfind()*
       • {f}  (`V1|fun(v: V1, ...: V...): boolean`)
 
     Return (multiple): ~
-        (`V1?`)
-        (`V...`)
+      • (`V1?`)
+      • (`V...`)
 
     See also: ~
       • |Iter:find()|
@@ -3828,8 +3830,8 @@ IterArray:rpeek()                                          *IterArray:rpeek()*
         Since: 0.10.0
 
     Return (multiple): ~
-        (`V1?`)
-        (`V...`)
+      • (`V1?`)
+      • (`V...`)
 
     See also: ~
       • |Iter:last()|
@@ -4866,8 +4868,8 @@ to_extmark({pos})                                       *vim.pos.to_extmark()*
       • {pos}  (`vim.Pos`)
 
     Return (multiple): ~
-        (`integer`) row
-        (`integer`) col
+      • (`integer`) row
+      • (`integer`) col
 
 to_lsp({pos}, {position_encoding})                          *vim.pos.to_lsp()*
     Converts |vim.Pos| to `lsp.Position`.
@@ -4901,8 +4903,8 @@ to_mark({pos})                                             *vim.pos.to_mark()*
       • {pos}  (`vim.Pos`)
 
     Return (multiple): ~
-        (`integer`) lnum
-        (`integer`) col
+      • (`integer`) lnum
+      • (`integer`) col
 
 to_offset({pos})                                         *vim.pos.to_offset()*
     Converts |vim.Pos| to buffer (bytes) offset.
@@ -5075,10 +5077,10 @@ to_extmark({range})                                   *vim.range.to_extmark()*
       • {range}  (`vim.Range`)
 
     Return (multiple): ~
-        (`integer`) start_row
-        (`integer`) start_col
-        (`integer`) end_row
-        (`integer`) end_col
+      • (`integer`) start_row
+      • (`integer`) start_col
+      • (`integer`) end_row
+      • (`integer`) end_col
 
 to_lsp({range}, {position_encoding})                      *vim.range.to_lsp()*
     Converts |vim.Range| to `lsp.Range`.
@@ -5111,10 +5113,10 @@ to_mark({range})                                         *vim.range.to_mark()*
       • {range}  (`vim.Range`)
 
     Return (multiple): ~
-        (`integer`) start_lnum
-        (`integer`) start_col
-        (`integer`) end_lnum
-        (`integer`) end_col
+      • (`integer`) start_lnum
+      • (`integer`) start_col
+      • (`integer`) end_lnum
+      • (`integer`) end_col
 
 
 ==============================================================================
@@ -5155,8 +5157,8 @@ vim.re.find({subject}, {pattern}, {init})                      *vim.re.find()*
       • {init}     (`integer?`)
 
     Return (multiple): ~
-        (`integer?`) the index where the occurrence starts, nil if no match
-        (`integer?`) the index where the occurrence ends, nil if no match
+      • (`integer?`) the index where the occurrence starts, nil if no match
+      • (`integer?`) the index where the occurrence ends, nil if no match
 
 vim.re.gsub({subject}, {pattern}, {replacement})               *vim.re.gsub()*
     Does a global substitution, replacing all occurrences of {pattern} in the
@@ -5211,9 +5213,9 @@ regex:match_line({buf}, {line_idx}, {start}, {end_})      *regex:match_line()*
       • {end_}      (`integer?`)
 
     Return (multiple): ~
-        (`integer?`) match start (byte index) relative to `start`, or `nil` if
+      • (`integer?`) match start (byte index) relative to `start`, or `nil` if
         no match
-        (`integer?`) match end (byte index) relative to `start`, or `nil` if
+      • (`integer?`) match end (byte index) relative to `start`, or `nil` if
         no match
 
 regex:match_str({str})                                     *regex:match_str()*
@@ -5227,8 +5229,8 @@ regex:match_str({str})                                     *regex:match_str()*
       • {str}  (`string`)
 
     Return (multiple): ~
-        (`integer?`) match start (byte index), or `nil` if no match
-        (`integer?`) match end (byte index), or `nil` if no match
+      • (`integer?`) match start (byte index), or `nil` if no match
+      • (`integer?`) match end (byte index), or `nil` if no match
 
 vim.regex({re})                                                  *vim.regex()*
     Parses the Vim regex `re` and returns a regex object. Regexes are "magic"
@@ -5290,8 +5292,8 @@ vim.secure.trust({opts})                                  *vim.secure.trust()*
                   exclusive with {bufnr}.
 
     Return (multiple): ~
-        (`boolean`) success true if operation was successful
-        (`string`) msg full path if operation was successful, else error
+      • (`boolean`) success true if operation was successful
+      • (`string`) msg full path if operation was successful, else error
         message
 
 
@@ -5672,8 +5674,8 @@ vim.text.hexdecode({enc})                               *vim.text.hexdecode()*
       • {enc}  (`string`) String to decode
 
     Return (multiple): ~
-        (`string?`) Decoded string
-        (`string?`) Error message, if any
+      • (`string?`) Decoded string
+      • (`string?`) Error message, if any
 
 vim.text.hexencode({str})                               *vim.text.hexencode()*
     Hex encode a string.
@@ -5716,8 +5718,8 @@ vim.text.indent({size}, {text}, {opts})                    *vim.text.indent()*
       • {opts}  (`{ expandtab?: integer }?`)
 
     Return (multiple): ~
-        (`string`) Indented text.
-        (`integer`) Indent size before modification.
+      • (`string`) Indented text.
+      • (`integer`) Indent size before modification.
 
 
 ==============================================================================
@@ -5785,8 +5787,8 @@ vim.ui.open({path}, {opt})                                     *vim.ui.open()*
                 • {cmd}? (`string[]`) Command used to open the path or URL.
 
     Return (multiple): ~
-        (`vim.SystemObj?`) Command object, or nil if not found.
-        (`string?`) Error message on failure, or nil on success.
+      • (`vim.SystemObj?`) Command object, or nil if not found.
+      • (`string?`) Error message on failure, or nil on success.
 
     See also: ~
       • |vim.system()|

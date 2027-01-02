@@ -145,7 +145,7 @@
 ---     - Manually delete outdated plugins (present locally, but were not present
 ---       in the lockfile prior to restart) with `:packdel plugin`.
 ---       They can be located by examining the VCS difference of the lockfile
----       (`git diff -- nvim-pack-lock.json` for Git).
+---       (for Git: `git diff -- nvim-pack-lock.json`).
 ---
 ---Remove plugins from disk ~
 ---
@@ -196,7 +196,7 @@
 ---- [PackChanged]() - after plugin's state has changed.
 ---
 ---Events are triggered in bulk respecting order of plugins in which they are supplied.
----First all `PackChangedPre`, then perform all actions, and only after - all
+---First all `PackChangedPre`, then perform all actions, and only then all
 ---`PackChanged` for successful actions. This provides more control for connected
 ---plugins, like by specifying dependencies before the plugin itself.
 ---
@@ -485,8 +485,8 @@ local function normalize_spec(spec)
   spec = (type(spec) == 'string' and { src = spec } or spec) --[[@as vim.pack.Spec]]
   vim.validate('spec', spec, 'table')
   vim.validate('spec.src', spec.src, is_nonempty_string, false, 'non-empty string')
-  local name = spec.name or spec.src:gsub('%.git$', '')
-  name = (type(name) == 'string' and name or ''):match('[^/]+$') or ''
+  local name = spec.name or spec.src:gsub('%.git/*$', '')
+  name = (type(name) == 'string' and name or ''):match('([^/]+)/*$') or ''
   vim.validate('spec.name', name, is_nonempty_string, true, 'non-empty string')
   vim.validate('spec.version', spec.version, is_version, true, 'string or vim.VersionRange')
   return { src = spec.src, name = name, version = spec.version, data = spec.data }

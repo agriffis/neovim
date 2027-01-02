@@ -320,6 +320,9 @@ static void free_channel_event(void **argv)
 {
   Channel *chan = argv[0];
   pmap_del(uint64_t)(&channels, chan->id, NULL);
+  if (chan->term) {
+    terminal_destroy(&chan->term);
+  }
   channel_destroy(chan);
 }
 
@@ -932,25 +935,11 @@ static void term_resume(void *data)
   pty_proc_resume(&chan->stream.pty);
 }
 
-static inline void term_delayed_free(void **argv)
-{
-  Channel *chan = argv[0];
-  if (chan->stream.proc.in.pending_reqs || chan->stream.proc.out.s.pending_reqs) {
-    multiqueue_put(chan->events, term_delayed_free, chan);
-    return;
-  }
-
-  if (chan->term) {
-    terminal_destroy(&chan->term);
-  }
-  channel_decref(chan);
-}
-
 static void term_close(void *data)
 {
   Channel *chan = data;
   proc_stop(&chan->stream.proc);
-  multiqueue_put(chan->events, term_delayed_free, data);
+  channel_decref(chan);  // Terminal is destroyed by free_channel_event, after process-exit.
 }
 
 void channel_event(Channel *chan, event_T event)

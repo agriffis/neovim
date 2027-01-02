@@ -84,10 +84,10 @@ vim.wo.arab = vim.wo.arabic
 --- corrections that need to take place for displaying the Arabic language
 --- take effect.  Shaping, in essence, gets enabled; the term is a broad
 --- one which encompasses:
----   a) the changing/morphing of characters based on their location
----      within a word (initial, medial, final and stand-alone).
----   b) the enabling of the ability to compose characters
----   c) the enabling of the required combining of some characters
+---   - the changing/morphing of characters based on their location
+---     within a word (initial, medial, final and stand-alone).
+---   - the enabling of the ability to compose characters
+---   - the enabling of the required combining of some characters
 --- When disabled the display shows each character's true stand-alone
 --- form.
 --- Arabic is a complex language which requires other settings, for
@@ -321,17 +321,17 @@ vim.go.bk = vim.go.backup
 --- "breakhardlink"	always break hardlinks when writing
 ---
 --- Making a copy and overwriting the original file:
---- - Takes extra time to copy the file.
---- + When the file has special attributes, is a (hard/symbolic) link or
----   has a resource fork, all this is preserved.
---- - When the file is a link the backup will have the name of the link,
----   not of the real file.
+--- - Bad: Takes extra time to copy the file.
+--- - Good: When the file has special attributes, is a (hard/symbolic) link
+---   or has a resource fork, all this is preserved.
+--- - Bad: When the file is a link the backup will have the name of the
+---   link, not of the real file.
 ---
 --- Renaming the file and writing a new one:
---- + It's fast.
---- - Sometimes not all attributes of the file can be copied to the new
+--- - Good: It's fast.
+--- - Bad: Sometimes not all attributes of the file can be copied to the new
 ---   file.
---- - When the file is a link the new file will not be a link.
+--- - Bad: When the file is a link the new file will not be a link.
 ---
 --- The "auto" value is the middle way: When Vim sees that renaming the
 --- file is possible without side effects (the attributes can be passed on
@@ -1908,7 +1908,7 @@ vim.go.dex = vim.go.diffexpr
 --- 				single highlight block.
 ---
 --- 	internal	Use the internal diff library.  This is
---- 			ignored when 'diffexpr' is set.  *E960*
+--- 			ignored when 'diffexpr' is set. *E960*
 --- 			When running out of memory when writing a
 --- 			buffer or the diff is larger than 1 GB this
 --- 			item will be ignored for diffs involving that
@@ -2215,86 +2215,86 @@ vim.go.ei = vim.go.eventignore
 --- Note: The following events are considered to happen outside of a
 --- window context and thus cannot be ignored by 'eventignorewin':
 ---
---- 	`ChanClose`,
---- 	`ChanInfo`,
---- 	`ChanOpen`,
---- 	`CmdAtom`,
---- 	`CmdUndefined`,
---- 	`CmdlineChanged`,
---- 	`CmdlineEnter`,
---- 	`CmdlineLeave`,
---- 	`CmdlineLeavePre`,
---- 	`CmdwinEnter`,
---- 	`CmdwinLeave`,
---- 	`ColorScheme`,
---- 	`ColorSchemePre`,
---- 	`CompleteChanged`,
---- 	`CompleteDone`,
---- 	`CompleteDonePre`,
---- 	`DiagnosticChanged`,
---- 	`DiffUpdated`,
---- 	`DirChanged`,
---- 	`DirChangedPre`,
---- 	`ExitPre`,
---- 	`FocusGained`,
---- 	`FocusLost`,
---- 	`FuncUndefined`,
---- 	`LspAttach`,
---- 	`LspDetach`,
---- 	`LspNotify`,
---- 	`LspProgress`,
---- 	`LspRequest`,
---- 	`LspTokenUpdate`,
---- 	`MarkSet`,
---- 	`MenuPopup`,
---- 	`ModeChanged`,
---- 	`OptionSet`,
---- 	`PackChanged`,
---- 	`PackChangedPre`,
---- 	`Progress`,
---- 	`QuickFixCmdPost`,
---- 	`QuickFixCmdPre`,
---- 	`QuitPre`,
---- 	`RemoteReply`,
---- 	`SafeState`,
---- 	`SessionLoadPost`,
---- 	`SessionLoadPre`,
---- 	`SessionWritePost`,
---- 	`SessionWritePre`,
---- 	`ShellCmdPost`,
---- 	`Signal`,
---- 	`SourceCmd`,
---- 	`SourcePost`,
---- 	`SourcePre`,
---- 	`SpellFileMissing`,
---- 	`StdinReadPost`,
---- 	`StdinReadPre`,
---- 	`SwapExists`,
---- 	`Syntax`,
---- 	`TabClosed`,
---- 	`TabClosedPre`,
---- 	`TabEnter`,
---- 	`TabLeave`,
---- 	`TabMoved`,
---- 	`TabNew`,
---- 	`TabNewEntered`,
---- 	`TermClose`,
---- 	`TermEnter`,
---- 	`TermLeave`,
---- 	`TermOpen`,
---- 	`TermRequest`,
---- 	`TermResponse`,
---- 	`UIEnter`,
---- 	`UILeave`,
---- 	`User`,
---- 	`VimEnter`,
---- 	`VimLeave`,
---- 	`VimLeavePre`,
---- 	`VimResized`,
---- 	`VimResume`,
---- 	`VimSuspend`,
---- 	`WinNew`,
---- 	`WinNewPre`
+--- 	- `ChanClose`
+--- 	- `ChanInfo`
+--- 	- `ChanOpen`
+--- 	- `CmdAtom`
+--- 	- `CmdUndefined`
+--- 	- `CmdlineChanged`
+--- 	- `CmdlineEnter`
+--- 	- `CmdlineLeave`
+--- 	- `CmdlineLeavePre`
+--- 	- `CmdwinEnter`
+--- 	- `CmdwinLeave`
+--- 	- `ColorScheme`
+--- 	- `ColorSchemePre`
+--- 	- `CompleteChanged`
+--- 	- `CompleteDone`
+--- 	- `CompleteDonePre`
+--- 	- `DiagnosticChanged`
+--- 	- `DiffUpdated`
+--- 	- `DirChanged`
+--- 	- `DirChangedPre`
+--- 	- `ExitPre`
+--- 	- `FocusGained`
+--- 	- `FocusLost`
+--- 	- `FuncUndefined`
+--- 	- `LspAttach`
+--- 	- `LspDetach`
+--- 	- `LspNotify`
+--- 	- `LspProgress`
+--- 	- `LspRequest`
+--- 	- `LspTokenUpdate`
+--- 	- `MarkSet`
+--- 	- `MenuPopup`
+--- 	- `ModeChanged`
+--- 	- `OptionSet`
+--- 	- `PackChanged`
+--- 	- `PackChangedPre`
+--- 	- `Progress`
+--- 	- `QuickFixCmdPost`
+--- 	- `QuickFixCmdPre`
+--- 	- `QuitPre`
+--- 	- `RemoteReply`
+--- 	- `SafeState`
+--- 	- `SessionLoadPost`
+--- 	- `SessionLoadPre`
+--- 	- `SessionWritePost`
+--- 	- `SessionWritePre`
+--- 	- `ShellCmdPost`
+--- 	- `Signal`
+--- 	- `SourceCmd`
+--- 	- `SourcePost`
+--- 	- `SourcePre`
+--- 	- `SpellFileMissing`
+--- 	- `StdinReadPost`
+--- 	- `StdinReadPre`
+--- 	- `SwapExists`
+--- 	- `Syntax`
+--- 	- `TabClosed`
+--- 	- `TabClosedPre`
+--- 	- `TabEnter`
+--- 	- `TabLeave`
+--- 	- `TabMoved`
+--- 	- `TabNew`
+--- 	- `TabNewEntered`
+--- 	- `TermClose`
+--- 	- `TermEnter`
+--- 	- `TermLeave`
+--- 	- `TermOpen`
+--- 	- `TermRequest`
+--- 	- `TermResponse`
+--- 	- `UIEnter`
+--- 	- `UILeave`
+--- 	- `User`
+--- 	- `VimEnter`
+--- 	- `VimLeave`
+--- 	- `VimLeavePre`
+--- 	- `VimResized`
+--- 	- `VimResume`
+--- 	- `VimSuspend`
+--- 	- `WinNew`
+--- 	- `WinNewPre`
 ---
 --- @type string
 vim.o.eventignorewin = ""
@@ -2621,24 +2621,24 @@ vim.bo.ft = vim.bo.filetype
 --- The highlighting used for these items:
 ---
 ---   item		highlight group ~
----   stl		StatusLine		`hl-StatusLine`
----   stlnc		StatusLineNC		`hl-StatusLineNC`
----   wbr		WinBar			`hl-WinBar` or `hl-WinBarNC`
----   horiz		WinSeparator		`hl-WinSeparator`
----   horizup	WinSeparator		`hl-WinSeparator`
----   horizdown	WinSeparator		`hl-WinSeparator`
----   vert		WinSeparator		`hl-WinSeparator`
----   vertleft	WinSeparator		`hl-WinSeparator`
----   vertright	WinSeparator		`hl-WinSeparator`
----   verthoriz	WinSeparator		`hl-WinSeparator`
----   fold		Folded			`hl-Folded`
----   foldopen	FoldColumn		`hl-FoldColumn`
----   foldclose	FoldColumn		`hl-FoldColumn`
----   foldsep	FoldColumn		`hl-FoldColumn`
----   diff		DiffDelete		`hl-DiffDelete`
----   msgsep	MsgSeparator		`hl-MsgSeparator`
----   eob		EndOfBuffer		`hl-EndOfBuffer`
----   lastline	NonText			`hl-NonText`
+---   stl		StatusLine              `hl-StatusLine`
+---   stlnc		StatusLineNC            `hl-StatusLineNC`
+---   wbr		WinBar                  `hl-WinBar` or `hl-WinBarNC`
+---   horiz		WinSeparator            `hl-WinSeparator`
+---   horizup	WinSeparator            `hl-WinSeparator`
+---   horizdown	WinSeparator            `hl-WinSeparator`
+---   vert		WinSeparator            `hl-WinSeparator`
+---   vertleft	WinSeparator            `hl-WinSeparator`
+---   vertright	WinSeparator            `hl-WinSeparator`
+---   verthoriz	WinSeparator            `hl-WinSeparator`
+---   fold		Folded                  `hl-Folded`
+---   foldopen	FoldColumn              `hl-FoldColumn`
+---   foldclose	FoldColumn              `hl-FoldColumn`
+---   foldsep	FoldColumn              `hl-FoldColumn`
+---   diff		DiffDelete              `hl-DiffDelete`
+---   msgsep	MsgSeparator            `hl-MsgSeparator`
+---   eob		EndOfBuffer             `hl-EndOfBuffer`
+---   lastline	NonText                 `hl-NonText`
 ---   trunc		one of the many Popup menu highlighting groups like
 --- 		`hl-PmenuSel`
 ---   truncrl	same as "trunc"
@@ -3898,9 +3898,9 @@ vim.go.kp = vim.go.keywordprg
 --- back and forth between the languages.  Your language characters will
 --- be understood as normal vim English characters (according to the
 --- langmap mappings) in the following cases:
----  o Normal/Visual mode (commands, buffer/register names, user mappings)
----  o Insert/Replace Mode: Register names after CTRL-R
----  o Insert/Replace Mode: Mappings
+---  - Normal/Visual mode (commands, buffer/register names, user mappings)
+---  - Insert/Replace Mode: Register names after CTRL-R
+---  - Insert/Replace Mode: Mappings
 --- Characters entered in Command-line mode will NOT be affected by
 --- this option.   Note that this option can be changed at any time
 --- allowing to switch between mappings for different languages/encodings.
@@ -4796,7 +4796,7 @@ vim.go.mouset = vim.go.mousetime
 --- respectively; see `CTRL-A` for more info on these commands.
 --- alpha	If included, single alphabetical characters will be
 --- 	incremented or decremented.  This is useful for a list with a
---- 	letter index a), b), etc.		*octal-nrformats*
+--- 	letter index a), b), etc. *octal-nrformats*
 --- octal	If included, numbers that start with a zero will be considered
 --- 	to be octal.  Example: Using CTRL-A on "007" results in "010".
 --- hex	If included, numbers starting with "0x" or "0X" will be
@@ -4850,10 +4850,9 @@ vim.bo.nf = vim.bo.nrformats
 --- The 'relativenumber' option changes the displayed number to be
 --- relative to the cursor.  Together with 'number' there are these
 --- four combinations (cursor in line 3):
----
+--- ```
 --- 	'nonu'          'nu'            'nonu'          'nu'
 --- 	'nornu'         'nornu'         'rnu'           'rnu'
---- ```
 ---     |apple          |  1 apple      |  2 apple      |  2 apple
 ---     |pear           |  2 pear       |  1 pear       |  1 pear
 ---     |nobody         |  3 nobody     |  0 nobody     |3   nobody
@@ -6799,13 +6798,13 @@ vim.go.sol = vim.go.startofline
 ---
 --- 	" Human readable line numbers with thousands separator:
 --- 	let &stc='%{substitute(v:lnum,"\\d\\zs\\ze\\'
---- 		   . '%(\\d\\d\\d\\)\\+$",",","g")}'
+--- 		   \ . '%(\\d\\d\\d\\)\\+$",",","g")}'
 ---
 --- 	" Both relative and absolute line numbers with different
 --- 	" highlighting for odd and even relative numbers:
 --- 	let &stc='%#NonText#%{&nu?v:lnum:""}' .
---- 	 '%=%{&rnu&&(v:lnum%2)?"\ ".v:relnum:""}' .
---- 	 '%#LineNr#%{&rnu&&!(v:lnum%2)?"\ ".v:relnum:""}'
+--- 	 \ '%=%{&rnu&&(v:lnum%2)?"\ ".v:relnum:""}' .
+--- 	 \ '%#LineNr#%{&rnu&&!(v:lnum%2)?"\ ".v:relnum:""}'
 --- ```
 --- WARNING: this expression is evaluated for each screen line so defining
 --- an expensive expression can negatively affect render performance.

@@ -1416,11 +1416,11 @@ confirm({msg} [, {choices} [, {default} [, {type}]]])                *confirm()*
 
 		{choices} is a String, with the individual choices separated
 		by '\n', e.g. >vim
-			confirm("Save changes?", "&Yes\n&No\n&Cancel")
+			call confirm("Save changes?", "&Yes\n&No\n&Cancel")
 <		The letter after the '&' is the shortcut key for that choice.
 		Thus you can type 'c' to select "Cancel".  The shortcut does
 		not need to be the first letter: >vim
-			confirm("file has been modified", "&Save\nSave &All")
+			call confirm("file has been modified", "&Save\nSave &All")
 <		For the console, the first letter of each choice is used as
 		the default shortcut key.  Case is ignored.
 
@@ -1542,7 +1542,7 @@ count({comp}, {expr} [, {ic} [, {start}]])                        *count()* *E70
                   (`integer`)
 
 cursor({lnum}, {col} [, {off}])                                       *cursor()*
-cursor({list})
+cursor({list}) ~
 		Lua: Prefer |nvim_win_set_cursor()| with `{lnum, col - 1}`;
 		`off`, `curswant`, and failure semantics differ.
 
@@ -1848,7 +1848,7 @@ digraph_getlist([{listall}])                                 *digraph_getlist()*
 digraph_set({chars}, {digraph})                                  *digraph_set()*
 		Add digraph {chars} to the list.  {chars} must be a string
 		with two characters.  {digraph} is a string with one UTF-8
-		encoded character.  *E1215*
+		encoded character. *E1215*
 		Be careful, composing characters are NOT ignored.  This
 		function is similar to |:digraphs| command, but useful to add
 		digraphs start with a white space.
@@ -2344,7 +2344,7 @@ extend({expr1}, {expr2} [, {expr3}])                                  *extend()*
 		used to decide what to do:
 		{expr3} = "keep": keep the value of {expr1}
 		{expr3} = "force": use the value of {expr2}
-		{expr3} = "error": give an error message		*E737*
+		{expr3} = "error": give an error message *E737*
 		When {expr3} is omitted then "force" is assumed.
 
 		{expr1} is changed when {expr2} is not empty.  If necessary
@@ -3154,7 +3154,7 @@ get({func}, {what})                                                 *get()-func*
                   (`any`)
 
 getbufinfo([{buf}])                                               *getbufinfo()*
-getbufinfo([{dict}])
+getbufinfo([{dict}]) ~
 		Get information about buffers as a List of Dictionaries.
 
 		Without an argument information about all the buffers is
@@ -3989,7 +3989,7 @@ getline({lnum})                                                      *getline()*
                 Return: ~
                   (`string`)
 
-getline({lnum}, {end})
+getline({lnum}, {end}) ~
 		Lua: Prefer |nvim_buf_get_lines()|.
 
 		When {end} is given the result is a |List| where each item is
@@ -4028,7 +4028,7 @@ getloclist({nr})                                                  *getloclist()*
                 Return: ~
                   (`vim.fn.getqflist.ret.item[]`)
 
-getloclist({nr}, {what})
+getloclist({nr}, {what}) ~
 		If the optional {what} dictionary argument is supplied, then
 		returns the items listed in {what} as a dictionary.  Refer to
 		|getqflist()| for the supported items in {what}.
@@ -4279,7 +4279,7 @@ getqflist()                                                        *getqflist()*
                 Return: ~
                   (`vim.fn.getqflist.ret.item[]`)
 
-getqflist({what})
+getqflist({what}) ~
 		If the optional {what} dictionary argument is supplied, then
 		returns only the items listed in {what} as a dictionary.  The
 		following string items are supported in {what}:
@@ -5489,7 +5489,7 @@ input({prompt} [, {text} [, {completion}]])                            *input()*
                 Return: ~
                   (`string`)
 
-input({opts})
+input({opts}) ~
 		Lua: Prefer |vim.ui.input()| for callback-based input.
 
 		Prompts the user to enter text on the command-line, and
@@ -5659,10 +5659,11 @@ inputsave()                                                        *inputsave()*
 inputsecret({prompt} [, {text}])                                 *inputsecret()*
 		This function acts much like the |input()| function with but
 		two exceptions:
-		a) the user's response will be displayed as a sequence of
-		asterisks ("*") thereby keeping the entry secret, and
-		b) the user's response will not be recorded on the input
-		|history| stack.
+		- the user's response will be displayed as a sequence of
+		  asterisks ("*") thereby keeping the entry secret, and
+		- the user's response will not be recorded on the input
+		  |history| stack.
+
 		The result is a String, which is whatever the user actually
 		typed on the command-line in response to the issued prompt.
 		NOTE: Command-line completion is not supported.
@@ -6481,7 +6482,7 @@ maparg({name} [, {mode} [, {abbr} [, {dict}]]])                       *maparg()*
 		instead of mappings.
 
 		When {dict} is |TRUE|, return a dictionary describing the
-		mapping, with these items:		*mapping-dict*
+		mapping, with these items: *mapping-dict*
 		  "lhs"	     The {lhs} of the mapping as it would be typed
 		  "lhsraw"   The {lhs} of the mapping as raw bytes
 		  "lhsrawalt" The {lhs} of the mapping as raw bytes, alternate
@@ -6627,7 +6628,7 @@ mapnew({expr1}, {expr2})                                              *mapnew()*
                   (`any`)
 
 mapset({mode}, {abbr}, {dict})                                        *mapset()*
-mapset({dict})
+mapset({dict}) ~
 		Restore a mapping from a dictionary, possibly returned by
 		|maparg()| or |maplist()|.  A buffer mapping, when dict.buffer
 		is true, is set on the current buffer; it is up to the caller
@@ -6913,7 +6914,7 @@ matchbufline({buf}, {pat}, {lnum}, {end}, [, {dict}])           *matchbufline()*
 		If {submatch} is present and is v:true, then submatches like
 		"\1", "\2", etc. are also returned.  Example: >vim
 		    " Assuming line 2 in buffer 2 contains "acd"
-		    echo matchbufline(2, '\(a\)\?\(b\)\?\(c\)\?\(.*\)', 2, 2
+		    echo matchbufline(2, '\(a\)\?\(b\)\?\(c\)\?\(.*\)', 2, 2,
 						\ {'submatches': v:true})
 <		    `[{'lnum': 2, 'byteidx': 0, 'text': 'acd', 'submatches': ['a', '', 'c', 'd', '', '', '', '', '']}]`
 		The "submatches" List always contains 9 items.  If a submatch
@@ -7983,13 +7984,13 @@ printf({fmt}, {expr1} ...)                                            *printf()*
 		reversed in the output. >vim
 
 		    echo printf(
-			"In The Netherlands, vim's creator's name is: %1$s %2$s",
-			"Bram", "Moolenaar")
+			\ "In The Netherlands, vim's creator's name is: %1$s %2$s",
+			\ "Bram", "Moolenaar")
 <		    In The Netherlands, vim's creator's name is: Bram Moolenaar >vim
 
 		    echo printf(
-			"In Belgium, vim's creator's name is: %2$s %1$s",
-			"Bram", "Moolenaar")
+			\ "In Belgium, vim's creator's name is: %2$s %1$s",
+			\ "Bram", "Moolenaar")
 <		    In Belgium, vim's creator's name is: Moolenaar Bram
 
 		Width (and precision) can be specified using the '*'
@@ -8499,8 +8500,8 @@ reg_recording()                                                *reg_recording()*
                   (`any`)
 
 reltime()                                                            *reltime()*
-reltime({start})
-reltime({start}, {end})
+reltime({start}) ~
+reltime({start}, {end}) ~
 		Lua: Prefer |uv.hrtime()|.
 
 		Return an item that represents a time value.  The item is a
@@ -8581,7 +8582,7 @@ reltimestr({time})                                                *reltimestr()*
 remove({list}, {idx})                                                 *remove()*
 		Lua: Prefer |table.remove()|.
 
-remove({list}, {idx}, {end})
+remove({list}, {idx}, {end}) ~
 		Without {end}: Remove the item at {idx} from |List| {list} and
 		return the item.
 		With {end}: Remove items from {idx} to {end} (inclusive) and
@@ -8604,8 +8605,8 @@ remove({list}, {idx}, {end})
                 Return: ~
                   (`any`)
 
-remove({blob}, {idx})
-remove({blob}, {idx}, {end})
+remove({blob}, {idx}) ~
+remove({blob}, {idx}, {end}) ~
 		Without {end}: Remove the byte at {idx} from |Blob| {blob} and
 		return the byte.
 		With {end}: Remove bytes from {idx} to {end} (inclusive) and
@@ -8626,7 +8627,7 @@ remove({blob}, {idx}, {end})
                 Return: ~
                   (`any`)
 
-remove({dict}, {key})
+remove({dict}, {key}) ~
 		Lua: Prefer `local value = dict[key]; dict[key] = nil` for
 		dicts; missing-key behavior differs.
 
@@ -9458,16 +9459,16 @@ setcellwidths({list})                                          *setcellwidths()*
 				\ ])
 
 <		The {list} argument is a List of Lists with each three
-		numbers: [{low}, {high}, {width}].	*E1109* *E1110*
+		numbers: [{low}, {high}, {width}]. *E1109* *E1110*
 		{low} and {high} can be the same, in which case this refers to
 		one character.  Otherwise it is the range of characters from
-		{low} to {high} (inclusive).		*E1111* *E1114*
+		{low} to {high} (inclusive). *E1111* *E1114*
 		Only characters with value 0x80 and higher can be used.
 
 		{width} must be either 1 or 2, indicating the character width
-		in screen cells.			*E1112*
+		in screen cells. *E1112*
 		An error is given if the argument is invalid, also when a
-		range overlaps with another.		*E1113*
+		range overlaps with another. *E1113*
 
 		If the new value causes 'fillchars' or 'listchars' to become
 		invalid it is rejected and an error is given.
@@ -9578,7 +9579,7 @@ setcursorcharpos({lnum}, {col} [, {off}])                   *setcursorcharpos()*
 		|vim.str_byteindex()|; `off`, return values, and special line
 		forms differ.
 
-setcursorcharpos({list})
+setcursorcharpos({list}) ~
 		Lua: Prefer |nvim_win_set_cursor()| with
 		|vim.str_byteindex()|; list shape, `off`, and return values
 		differ.
@@ -10176,7 +10177,7 @@ shiftwidth([{col}])                                               *shiftwidth()*
                   (`integer`)
 
 sign_define({name} [, {dict}])                                   *sign_define()*
-sign_define({list})
+sign_define({list}) ~
 		Define a new sign named {name} or modify the attributes of an
 		existing sign.  This is similar to the |:sign-define| command.
 
@@ -10498,7 +10499,7 @@ sign_placelist({list})                                        *sign_placelist()*
                   (`integer[]`)
 
 sign_undefine([{name}])                                        *sign_undefine()*
-sign_undefine({list})
+sign_undefine({list}) ~
 		Deletes a previously defined sign {name}.  This is similar to
 		the |:sign-undefine| command.  If {name} is not supplied, then
 		deletes all the defined signs.
@@ -11840,6 +11841,7 @@ synconcealed({lnum}, {col})                                     *synconcealed()*
 		   with the same replacement character.  For an example, if
 		   the text is "123456" and both "23" and "45" are concealed
 		   and replaced by the character "X", then:
+
 			call			returns ~
 			synconcealed(lnum, 1)   [0, '', 0]
 			synconcealed(lnum, 2)   [1, 'X', 1]
@@ -12152,7 +12154,7 @@ test_garbagecollect_now()                            *test_garbagecollect_now()*
 		Like |garbagecollect()|, but executed right away.  This must
 		only be called directly to avoid any structure to exist
 		internally, and |v:testing| must have been set before calling
-		any function.   *E1142*
+		any function. *E1142*
 
                 Return: ~
                   (`any`)

@@ -254,8 +254,7 @@ Example: set to a dict which uses g:foo as a fake clipboard: >vim
       \ }
 <
 							      *clipboard-wsl*
-For Windows WSL, try this g:clipboard definition:
->vim
+For Windows WSL, try this g:clipboard definition: >vim
     let g:clipboard = {
       \   'name': 'WslClipboard',
       \   'copy': {
@@ -310,7 +309,7 @@ implications), so using OSC 52 for pasting may not be possible (and not
 necessary, because you can |paste| instead using your system paste function).
 Users may need to configure their terminal emulator to allow reading from the
 clipboard.
-<
+
 ==============================================================================
 Paste							*provider-paste* *paste*
 

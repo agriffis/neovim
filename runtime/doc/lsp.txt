@@ -149,25 +149,21 @@ COMMANDS                                        *:lsp* *lsp-commands* *E5800*
                                                 *E5801*
 The following commands operate on |lsp-config|s:
 
-                                                *:lsp-enable* *E5802* *E5803*
-:lsp enable [config_name]
+:lsp enable [config_name]                       *:lsp-enable* *E5802* *E5803*
     Activates LSP for current and future buffers. See |vim.lsp.enable()|.
 
-                                                *:lsp-disable* *E5804*
-:lsp disable [config_name]
+:lsp disable [config_name]                      *:lsp-disable* *E5804*
     Disables LSP (and stops if running) for current and future buffers.
     See |vim.lsp.enable()|.
 
                                                 *E5805* *E5806*
 The following commands operate on running clients:
 
-                                                *:lsp-restart*
-:lsp restart [client_name]
+:lsp restart [client_name]                      *:lsp-restart*
     Restarts LSP clients and servers. If no client names are given, all active
     clients attached to the current buffer are restarted.
 
-                                                *:lsp-stop*
-:lsp stop [client_name]
+:lsp stop [client_name]                         *:lsp-stop*
     Stops LSP clients and servers. If no client names are given, all active
     clients attached to the current buffer are stopped. Use |Client:stop()| for
     non-interactive use.
@@ -199,16 +195,16 @@ EXAMPLE: DEFINE A CONFIG AS CODE ~
 
 EXAMPLE: DEFINE A CONFIG AS A FILE ~
 
-1. Create a file `lsp/foo.lua` somewhere on your 'runtimepath'. >
+1. Create a file `lsp/foo.lua` somewhere on your 'runtimepath'. >vim
    :exe 'edit' stdpath('config') .. '/lsp/foo.lua'
 2. Add this code to the file (or copy an example from
    https://github.com/neovim/nvim-lspconfig): >
    return {
      cmd = { 'true' },
    }
-3. Save the file (with `++p` to ensure its parent directory is created). >
+3. Save the file (with `++p` to ensure its parent directory is created). >vim
    :write ++p
-4. Enable the config. >
+4. Enable the config. >vim
    :lua vim.lsp.enable('foo')
 5. Run `:checkhealth vim.lsp`, check "Enabled Configurations". 🌈
 
@@ -610,25 +606,24 @@ Highlight groups that are meant to be used by |vim.lsp.buf.document_highlight()|
 You can see more about the differences in types here:
 https://microsoft.github.io/language-server-protocol/specification#textDocument_documentHighlight
 
-                                                         *hl-LspReferenceText*
-LspReferenceText          used for highlighting "text" references
-                                                         *hl-LspReferenceRead*
-LspReferenceRead          used for highlighting "read" references
-                                                        *hl-LspReferenceWrite*
-LspReferenceWrite         used for highlighting "write" references
-                                                       *hl-LspReferenceTarget*
-LspReferenceTarget        used for highlighting reference targets (e.g. in a
+LspReferenceText                                         *hl-LspReferenceText*
+                          used for highlighting "text" references
+LspReferenceRead                                         *hl-LspReferenceRead*
+                          used for highlighting "read" references
+LspReferenceWrite                                       *hl-LspReferenceWrite*
+                          used for highlighting "write" references
+LspReferenceTarget                                     *hl-LspReferenceTarget*
+                          used for highlighting reference targets (e.g. in a
                           hover range)
-                                                             *hl-LspInlayHint*
-LspInlayHint              used for highlighting inlay hints
+LspInlayHint                                                 *hl-LspInlayHint*
+                          used for highlighting inlay hints
 
 
                                                       *lsp-highlight-codelens*
 
 Highlight groups related to |lsp-codelens| functionality.
 
-                                                              *hl-LspCodeLens*
-LspCodeLens
+LspCodeLens                                                   *hl-LspCodeLens*
     Used to color the virtual text of the codelens. See
     |nvim_buf_set_extmark()|.
 
@@ -639,8 +634,7 @@ LspCodeLensSeparator                                 *hl-LspCodeLensSeparator*
 
 Highlight groups related to |vim.lsp.handlers.signature_help()|.
 
-                                              *hl-LspSignatureActiveParameter*
-LspSignatureActiveParameter
+LspSignatureActiveParameter                   *hl-LspSignatureActiveParameter*
     Used to highlight the active parameter in the signature help. See
     |vim.lsp.handlers.signature_help()|.
 
@@ -664,6 +658,7 @@ groups are derived from the token's type and modifiers:
   • `@lsp.type.<type>.<ft>` for the type
   • `@lsp.mod.<mod>.<ft>` for each modifier
   • `@lsp.typemod.<type>.<mod>.<ft>` for each modifier
+
 Use |:Inspect| to view the highlights for a specific token. Use |:hi| or
 |nvim_set_hl()| to change the appearance of semantic highlights: >vim
 
@@ -695,40 +690,50 @@ The following is a list of standard captures used in queries for Nvim,
 highlighted according to the current colorscheme (use |:Inspect| on one to see
 the exact definition):
 
-@lsp.type.class          Identifiers that declare or reference a class type
-@lsp.type.comment        Tokens that represent a comment
-@lsp.type.decorator      Identifiers that declare or reference decorators and annotations
-@lsp.type.enum           Identifiers that declare or reference an enumeration type
-@lsp.type.enumMember     Identifiers that declare or reference an enumeration property, constant, or member
-@lsp.type.event          Identifiers that declare an event property
-@lsp.type.function       Identifiers that declare a function
-@lsp.type.interface      Identifiers that declare or reference an interface type
-@lsp.type.keyword        Tokens that represent a language keyword
-@lsp.type.macro          Identifiers that declare a macro
-@lsp.type.method         Identifiers that declare a member function or method
-@lsp.type.modifier       Tokens that represent a modifier
-@lsp.type.namespace      Identifiers that declare or reference a namespace, module, or package
-@lsp.type.number         Tokens that represent a number literal
-@lsp.type.operator       Tokens that represent an operator
-@lsp.type.parameter      Identifiers that declare or reference a function or method parameters
-@lsp.type.property       Identifiers that declare or reference a member property, member field, or member variable
-@lsp.type.regexp         Tokens that represent a regular expression literal
-@lsp.type.string         Tokens that represent a string literal
-@lsp.type.struct         Identifiers that declare or reference a struct type
-@lsp.type.type           Identifiers that declare or reference a type that is not covered above
-@lsp.type.typeParameter  Identifiers that declare or reference a type parameter
-@lsp.type.variable       Identifiers that declare or reference a local or global variable
-
-@lsp.mod.abstract        Types and member functions that are abstract
-@lsp.mod.async           Functions that are marked async
-@lsp.mod.declaration     Declarations of symbols
-@lsp.mod.defaultLibrary  Symbols that are part of the standard library
-@lsp.mod.definition      Definitions of symbols, for example, in header files
-@lsp.mod.deprecated      Symbols that should no longer be used
-@lsp.mod.documentation   Occurrences of symbols in documentation
-@lsp.mod.modification    Variable references where the variable is assigned to
-@lsp.mod.readonly        Readonly variables and member fields (constants)
-@lsp.mod.static          Class members (static members)
+Group			Description ~
+@lsp.type.class		Identifiers that declare or reference a class type
+@lsp.type.comment	Tokens that represent a comment
+@lsp.type.decorator	Identifiers that declare or reference decorators and
+			annotations
+@lsp.type.enum		Identifiers that declare or reference an enumeration
+			type
+@lsp.type.enumMember	Identifiers that declare or reference an enumeration
+			property, constant, or member
+@lsp.type.event		Identifiers that declare an event property
+@lsp.type.function	Identifiers that declare a function
+@lsp.type.interface	Identifiers that declare or reference an interface
+			type
+@lsp.type.keyword	Tokens that represent a language keyword
+@lsp.type.macro		Identifiers that declare a macro
+@lsp.type.method	Identifiers that declare a member function or method
+@lsp.type.modifier	Tokens that represent a modifier
+@lsp.type.namespace	Identifiers that declare or reference a namespace,
+			module, or package
+@lsp.type.number	Tokens that represent a number literal
+@lsp.type.operator	Tokens that represent an operator
+@lsp.type.parameter	Identifiers that declare or reference a function or
+			method parameters
+@lsp.type.property	Identifiers that declare or reference a member
+			property, member field, or member variable
+@lsp.type.regexp	Tokens that represent a regular expression literal
+@lsp.type.string	Tokens that represent a string literal
+@lsp.type.struct	Identifiers that declare or reference a struct type
+@lsp.type.type		Identifiers that declare or reference a type that is
+			not covered above
+@lsp.type.typeParameter	Identifiers that declare or reference a type parameter
+@lsp.type.variable	Identifiers that declare or reference a local or
+			global variable
+------------------------------------------------------------------------------
+@lsp.mod.abstract	Types and member functions that are abstract
+@lsp.mod.async		Functions that are marked async
+@lsp.mod.declaration	Declarations of symbols
+@lsp.mod.defaultLibrary	Symbols that are part of the standard library
+@lsp.mod.definition	Definitions of symbols, for example, in header files
+@lsp.mod.deprecated	Symbols that should no longer be used
+@lsp.mod.documentation	Occurrences of symbols in documentation
+@lsp.mod.modification	Variable references where the variable is assigned to
+@lsp.mod.readonly	Readonly variables and member fields (constants)
+@lsp.mod.static		Class members (static members)
 
 ==============================================================================
 EVENTS                                                            *lsp-events*
@@ -1058,9 +1063,9 @@ buf_request_sync({bufnr}, {method}, {params}, {timeout_ms})  *vim.lsp.buf_reques
                       milliseconds to wait for a result.
 
     Return (multiple): ~
-        (`table<integer, {error: lsp.ResponseError?, result: any}>?`) result
+      • (`table<integer, {error: lsp.ResponseError?, result: any}>?`) result
         Map of client_id:request_result.
-        (`string?`) err On timeout, cancel, or error, `err` is a string
+      • (`string?`) err On timeout, cancel, or error, `err` is a string
         describing the failure reason, and `result` is nil.
 
 commands                                                    *vim.lsp.commands*
@@ -2093,9 +2098,9 @@ Client:request({method}, {params}, {handler}, {bufnr})      *Client:request()*
       • {bufnr}    (`integer?`) (default: 0) Buffer handle, or 0 for current.
 
     Return (multiple): ~
-        (`boolean`) status indicates whether the request was successful. If it
+      • (`boolean`) status indicates whether the request was successful. If it
         is `false`, then it will always be `false` (the client has shutdown).
-        (`integer?`) request_id Can be used with |Client:cancel_request()|.
+      • (`integer?`) request_id Can be used with |Client:cancel_request()|.
         `nil` is request failed.
 
     See also: ~
@@ -2115,9 +2120,9 @@ Client:request_sync({method}, {params}, {timeout_ms}, {bufnr})  *Client:request_
                       current.
 
     Return (multiple): ~
-        (`{err: lsp.ResponseError?, result:any}?`) `result` and `err` from the
+      • (`{err: lsp.ResponseError?, result:any}?`) `result` and `err` from the
         |lsp-handler|. `nil` is the request was unsuccessful
-        (`string?`) err On timeout, cancel or error, where `err` is a string
+      • (`string?`) err On timeout, cancel or error, where `err` is a string
         describing the failure reason.
 
     See also: ~
@@ -3024,8 +3029,8 @@ convert_signature_help_to_markdown_lines({signature_help}, {ft}, {triggers})  *v
                           offsets
 
     Return (multiple): ~
-        (`string[]?`) lines of converted markdown.
-        (`Range4?`) highlight range for the active parameter
+      • (`string[]?`) lines of converted markdown.
+      • (`Range4?`) highlight range for the active parameter
 
     See also: ~
       • https://microsoft.github.io/language-server-protocol/specifications/specification-current/#textDocument_signatureHelp
@@ -3166,8 +3171,8 @@ open_floating_preview({contents}, {syntax}, {opts})  *vim.lsp.util.open_floating
                     are passed on to |nvim_open_win()|)
 
     Return (multiple): ~
-        (`integer`) bufnr of newly created float window
-        (`integer`) winid of newly created float window preview window
+      • (`integer`) bufnr of newly created float window
+      • (`integer`) winid of newly created float window preview window
 
 preview_location({location}, {opts})         *vim.lsp.util.preview_location()*
     Previews a location in a floating window
@@ -3182,8 +3187,8 @@ preview_location({location}, {opts})         *vim.lsp.util.preview_location()*
       • {opts}      (`vim.lsp.util.open_floating_preview.Opts?`)
 
     Return (multiple): ~
-        (`integer?`) buffer id of float window
-        (`integer?`) window id of float window
+      • (`integer?`) buffer id of float window
+      • (`integer?`) window id of float window
 
 rename({old_fname}, {new_fname}, {opts})               *vim.lsp.util.rename()*
     Rename old_fname to new_fname

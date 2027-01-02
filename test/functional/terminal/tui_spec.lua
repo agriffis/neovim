@@ -76,7 +76,11 @@ describe('TUI', function()
 
   it('suspending does not crash or hang', function()
     clear()
-    local screen = tt.setup_child_nvim({ '--clean' }, { env = env_notermguicolors })
+    t.skip((is_os('mac') or is_os('bsd')) and fn.executable('dash') == 0, 'N/A: no "dash" shell')
+    local screen = tt.setup_child_nvim(
+      { '--clean' },
+      { env = env_notermguicolors, job_control = not is_os('win') }
+    )
     local s0 = [[
       ^                                                  |
       ~                                                 |*3
@@ -104,16 +108,35 @@ describe('TUI', function()
         {5:-- TERMINAL --}                                    |
       ]])
     else -- resuming works on other platforms
-      screen:expect([[
-                                                          |*5
-        ^[Process suspended]                               |
-        {5:-- TERMINAL --}                                    |
-      ]])
-      n.feed('<Space>')
+      screen:expect({ any = vim.pesc('[Suspended]^') })
+      feed_data('\r')
       screen:expect(s0)
     end
     feed_data(':')
     screen:expect(s1)
+
+    if not is_os('win') then
+      -- SIGTSTP (sent to the TUI process) acts like :suspend.
+      feed_data('lua vim.uv.kill(vim.uv.os_getppid(), "sigtstp")\r')
+      screen:expect({ any = vim.pesc('[Suspended]^') })
+      feed_data('\r')
+      screen:expect({ any = vim.pesc('[No Name]') })
+      feed_data('ifoo')
+      screen:expect({ any = vim.pesc('foo^') })
+
+      -- No-op without job control, because nothing can resume Nvim. #41416
+      clear()
+      screen = tt.setup_child_nvim({
+        '--clean',
+        '--cmd',
+        'autocmd VimResume * call setline(1, "resumed")',
+      }, { env = env_notermguicolors })
+      screen:expect(s0)
+      feed_data(':suspend\r')
+      screen:expect({ any = 'resumed' })
+      feed_data('ofoo')
+      screen:expect({ any = vim.pesc('foo^') })
+    end
   end)
 
   it('jobstart child writing to CON does not leak to screen', function()
@@ -3729,11 +3752,8 @@ describe('TUI', function()
   for _, guicolors in ipairs({ 'notermguicolors', 'termguicolors' }) do
     it('has no black flicker when clearing regions during startup with ' .. guicolors, function()
       local screen = Screen.new(50, 10)
-      -- Colorscheme is automatically detected as light in _core/defaults.lua, so fg
-      -- should be dark except on Windows, where it doesn't respond to the OSC11 query,
-      -- so bg is dark.
-      local fg = is_os('win') and Screen.colors.NvimLightGrey2 or Screen.colors.NvimDarkGrey2
-      local bg = is_os('win') and Screen.colors.NvimDarkGrey2 or Screen.colors.NvimLightGrey2
+      local fg = Screen.colors.NvimLightGrey2
+      local bg = Screen.colors.NvimDarkGrey2
       local extra_attr_ids = {
         BgOnly = {
           background = bg,
@@ -3758,7 +3778,8 @@ describe('TUI', function()
         nvim_prog,
         '--clean',
         '--cmd',
-        'set ' .. guicolors,
+        -- Set 'background' explicitly, because the terminal response may arrive during `sleep`.
+        'set background=dark ' .. guicolors,
         '--cmd',
         'echo "foo"',
         '--cmd',
@@ -5212,7 +5233,8 @@ describe('TUI bg color', function()
 end)
 
 describe('TUI client', function()
-  local function start_tui_and_remote_client()
+  --- @param job_control? boolean Run both from a shell with OS job-control enabled.
+  local function start_tui_and_remote_client(job_control)
     local server_super = n.clear()
     local client_super = n.new_session(true)
     finally(function()
@@ -5229,7 +5251,7 @@ describe('TUI client', function()
       'colorscheme vim',
       '--cmd',
       nvim_set .. ' laststatus=2 background=dark',
-    }, { env = env_notermguicolors })
+    }, { env = env_notermguicolors, job_control = job_control })
     screen_server:expect([[
       ^                                                  |
       {100:~}                                                 |*3
@@ -5264,7 +5286,7 @@ describe('TUI client', function()
       '--remote-ui',
       '--server',
       server_pipe,
-    }, { env = env_notermguicolors })
+    }, { env = env_notermguicolors, job_control = job_control })
     screen_client:expect(s0)
 
     return server_super, screen_server, screen_client
@@ -5669,7 +5691,8 @@ describe('TUI client', function()
 
   it('suspend/resume works with multiple clients', function()
     t.skip(is_os('win'), 'N/A for Windows')
-    local server_super, screen_server, screen_client = start_tui_and_remote_client()
+    t.skip(not is_os('linux') and vim.fn.executable('dash') == 0, 'N/A: no "dash" shell')
+    local server_super, screen_server, screen_client = start_tui_and_remote_client(true)
 
     local screen_normal = [[
       Hello, Worl^d                                      |
@@ -5678,52 +5701,48 @@ describe('TUI client', function()
                                                         |
       {5:-- TERMINAL --}                                    |
     ]]
-    local screen_suspended = [[
-                                                        |*5
-      ^[Process suspended]                               |
-      {5:-- TERMINAL --}                                    |
-    ]]
+    local suspended = vim.pesc('[Suspended]^')
 
     screen_client:expect({ grid = screen_normal, unchanged = true })
     screen_server:expect({ grid = screen_normal, unchanged = true })
 
     -- Suspend both clients.
     feed_data(':suspend\r')
-    screen_client:expect({ grid = screen_suspended })
-    screen_server:expect({ grid = screen_suspended })
+    screen_client:expect({ any = suspended })
+    screen_server:expect({ any = suspended })
 
     -- Resume the remote client.
-    n.feed('<Space>')
+    feed_data('\r')
     screen_client:expect({ grid = screen_normal })
-    screen_server:expect({ grid = screen_suspended, unchanged = true })
+    screen_server:expect({ any = suspended, unchanged = true })
 
     -- Resume the embedding client.
-    server_super:request('nvim_input', '<Space>')
+    server_super:request('nvim_input', '<CR>')
     screen_server:expect({ grid = screen_normal })
     screen_client:expect({ grid = screen_normal, unchanged = true })
 
     -- Suspend both clients again.
     feed_data(':suspend\r')
-    screen_client:expect({ grid = screen_suspended })
-    screen_server:expect({ grid = screen_suspended })
+    screen_client:expect({ any = suspended })
+    screen_server:expect({ any = suspended })
 
     -- Resume the remote client.
-    n.feed('<Space>')
+    feed_data('\r')
     screen_client:expect({ grid = screen_normal })
-    screen_server:expect({ grid = screen_suspended, unchanged = true })
+    screen_server:expect({ any = suspended, unchanged = true })
 
     -- Suspend the remote client again.
     feed_data(':suspend\r')
-    screen_client:expect({ grid = screen_suspended })
-    screen_server:expect({ grid = screen_suspended, unchanged = true })
+    screen_client:expect({ any = suspended })
+    screen_server:expect({ any = suspended, unchanged = true })
 
     -- Resume the embedding client.
-    server_super:request('nvim_input', '<Space>')
+    server_super:request('nvim_input', '<CR>')
     screen_server:expect({ grid = screen_normal })
-    screen_client:expect({ grid = screen_suspended, unchanged = true })
+    screen_client:expect({ any = suspended, unchanged = true })
 
     -- Resume the remote client.
-    n.feed('<Space>')
+    feed_data('\r')
     screen_client:expect({ grid = screen_normal })
     screen_server:expect({ grid = screen_normal, unchanged = true })
 

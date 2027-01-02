@@ -1755,9 +1755,10 @@ function vim.api.nvim_open_tabpage(buf, enter, config) end
 --- 4. Then calling `nvim_chan_send()` will process sequences in a virtual terminal with the
 ---    intended size (defined by the window width/height).
 ---
+--- [ansi-colorize]() [terminal-scrollback-pager]()
+---
 --- Example: this `TermHl` command can be used to display and highlight raw ANSI termcodes, so you
---- can use Nvim as a "scrollback pager" (for terminals like kitty): [ansi-colorize]()
---- [terminal-scrollback-pager]()
+--- can use Nvim as a "scrollback pager" (for terminals like kitty):
 ---
 --- ```lua
 --- vim.api.nvim_create_user_command('TermHl', function()
@@ -1865,8 +1866,8 @@ function vim.api.nvim_open_term(buf, opts) end
 --- - fixed: If true when anchor is NW or SW, the float window
 ---          would be kept fixed even if the window would be truncated.
 --- - focusable: (default: true) Enable focus by user actions (wincmds, mouse events).
----   Non-`focusable` windows can be entered by `nvim_set_current_win()`, or by mouse events if
----   `mouse=true`.
+---   Windows that are not `focusable` can be entered by `nvim_set_current_win()`, or by mouse
+---   events if `mouse=true`.
 --- - footer: (`string|string[]?`) Footer in window border: string or list of `[text, highlight]`
 ---   tuples. Default highlight group is `FloatFooter`.
 --- - footer_pos: (default: "left") Footer position. One of: "left", "center", "right". The

@@ -30,7 +30,8 @@ EDITOR
 
 EVENTS
 
-• todo
+• |BufWinEnter| is NOT triggered when a buffer is loaded without a window, e.g.
+  by |bufload()|.
 
 LSP
 
@@ -46,11 +47,19 @@ OPTIONS
 
 PLUGINS
 
-• todo
+• |matchit| ignores |b:match_words| and |b:match_skip| if
+  |treesitter-highlight| is active and there is a `match.scm` query, which is
+  included for C, Lua, Vimscript, and help files. See |matchit-config| to use
+  |b:match_words| instead.
 
 TREESITTER
 
-• todo
+• The bundled Vimscript parser was rewritten (v1.0.0), custom queries for `vim`
+  must be adapted. Most commands are `(command)` nodes: for example,
+  `(lua_statement)` is now a `(command)` with a `name: (command_name)`.
+• The bundled vimdoc parser was rewritten (v5.0.0), custom queries for `vimdoc`
+  must be adapted. Headings start a `(section)`, listitems are nested, `(code)`
+  has no children, and whitespace is not part of any other node.
 
 UI
 
@@ -86,6 +95,8 @@ EDITOR
 
 • Completion for |:find| and |:cd| now handles the "**N" depth limiter in
   'path' and 'cdpath'.
+• |gO| in help buffers also lists items with a tag (|help-tag-heading|), such
+  as options and functions.
 
 EVENTS
 
@@ -145,6 +156,8 @@ TERMINAL
 TREESITTER
 
 • |Query:iter_matches()| supports specifying starting and ending columns.
+• |matchit| can find words with `match.scm` queries, which are included for C,
+  Lua, Vimscript, and code blocks in help files. |treesitter-match|
 
 TUI
 

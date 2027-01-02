@@ -114,7 +114,7 @@ The following predicates are built in:
             ((identifier) @constant (#match? @constant "^[A-Z_]+$"))
 <
          Note: The `^` and `$` anchors will match the start and end of the
-               node's text.
+         node's text.
 
     `any-match?`                              *treesitter-predicate-any-match?*
     `any-vim-match?`                      *treesitter-predicate-any-vim-match?*
@@ -177,14 +177,12 @@ As an example, consider the following Lua code: >lua
   -- very long
   -- comment (just imagine it)
 <
-using the following predicated query:
->query
+using the following predicated query: >query
     (((comment)+ @comment)
      (#match? @comment "TODO"))
 <
 This query will not match because not all of the nodes captured by @comment
-match the predicate. Instead, use:
->query
+match the predicate. Instead, use: >query
     (((comment)+ @comment)
      (#any-match? @comment "TODO"))
 <
@@ -208,9 +206,9 @@ The following directives are built in:
         `metadata[capture_id][key]` (capture specific).
 
         Parameters: ~
-            {capture_id} (optional)
-            {key}
-            {value}
+            • {capture_id} (optional)
+            • {key}
+            • {value}
 
         Examples: >query
             ((identifier) @foo (#set! @foo kind "parameter"))
@@ -226,11 +224,11 @@ The following directives are built in:
         |treesitter-language-injections|.
 
         Parameters: ~
-            {capture_id}
-            {start_row}
-            {start_col}
-            {end_row}
-            {end_col}
+            • {capture_id}
+            • {start_row}
+            • {start_col}
+            • {end_row}
+            • {end_col}
 
         Example: >query
             ((identifier) @constant (#offset! @constant 0 1 0 -1))
@@ -240,9 +238,9 @@ The following directives are built in:
         a new `metadata[capture_id].text`.
 
         Parameters: ~
-            {capture_id}
-            {pattern}
-            {replacement}
+            • {capture_id}
+            • {pattern}
+            • {replacement}
 
         Example: >query
             (#gsub! @_node ".*%.(.*)" "%1")
@@ -268,11 +266,11 @@ The following directives are built in:
             (#trim! @fold 1 1 1 1)
 <
         Parameters: ~
-            {capture_id}
-            {trim_start_linewise}
-            {trim_start_charwise}
-            {trim_end_linewise} (default `1` if only given {capture_id})
-            {trim_end_charwise}
+            • {capture_id}
+            • {trim_start_linewise}
+            • {trim_start_charwise}
+            • {trim_end_linewise} (default `1` if only given {capture_id})
+            • {trim_end_charwise}
 
 Further directives can be added via |vim.treesitter.query.add_directive()|.
 Use |vim.treesitter.query.list_directives()| to list all available directives.
@@ -299,8 +297,8 @@ currently supported modeline alternatives:
         a base depends on your 'runtimepath' value.
 
 Note: These modeline comments must be at the top of the query, but can be
-repeated, for example, the following two modeline blocks are both valid:
->query
+repeated, for example, the following two modeline blocks are both
+valid: >query
     ;; inherits: typescript,jsx
     ;; extends
 <
@@ -334,8 +332,7 @@ which will be parsed as (see |:InspectTree|): >query
 the above query will highlight `foo` and `bar` as `@variable.parameter`.
 
 It is also possible to match literal expressions (provided the parser returns
-them):
->query
+them): >query
     [
       "if"
       "else"
@@ -374,11 +371,11 @@ Capture			Meaning ~
 @variable			various variable names
 @variable.builtin		built-in variable names (e.g. `this`, `self`)
 @variable.parameter		parameters of a function
-@variable.parameter.builtin	special parameters (e.g. `_`, `it`)
-@variable.member		object and struct fields
+@variable.parameter.builtin	special parameters (e.g. `it`, or `_` as parameter name)
+@variable.member		object and struct fields (declarations and accesses)
 ------------------------------------------------------------------------------
 @constant		constant identifiers
-@constant.builtin	built-in constant values
+@constant.builtin	built-in constant values (e.g. `nil`, `null`, `undefined`)
 @constant.macro		constants defined by the preprocessor
 ------------------------------------------------------------------------------
 @module			modules or namespaces
@@ -395,7 +392,7 @@ Capture			Meaning ~
 @string.special.url	URIs (e.g. hyperlinks)
 ------------------------------------------------------------------------------
 @character		character literals
-@character.special	special characters (e.g. wildcards)
+@character.special	special characters (e.g. wildcards, or `_` in patterns)
 ------------------------------------------------------------------------------
 @boolean		boolean literals
 @number			numeric literals
@@ -407,40 +404,40 @@ Capture			Meaning ~
 ------------------------------------------------------------------------------
 @attribute		attribute annotations (e.g. Python decorators, Rust lifetimes)
 @attribute.builtin	builtin annotations (e.g. `@property` in Python)
-@property		the key in key/value pairs
+@property		the key in key/value pairs (but not struct fields)
 ------------------------------------------------------------------------------
 @function		function definitions
 @function.builtin	built-in functions
 @function.call		function calls
-@function.macro		preprocessor macros
+@function.macro		preprocessor macros, and Lisp macros that are not special forms
 ------------------------------------------------------------------------------
 @function.method	method definitions
 @function.method.call	method calls
 ------------------------------------------------------------------------------
 @constructor		constructor calls and definitions
-@operator		symbolic operators (e.g. `+`, `*`)
+@operator		symbolic operators (e.g. `+`, `*`, or `<-` for assignment)
 ------------------------------------------------------------------------------
-@keyword		keywords not fitting into specific categories
+@keyword		keywords not fitting into specific categories (e.g. `let`, `var`)
 @keyword.coroutine	keywords related to coroutines (e.g. `go` in Go, `async/await` in Python)
-@keyword.function	keywords that define a function (e.g. `func` in Go, `def` in Python)
-@keyword.operator	operators that are English words (e.g. `and`, `or`)
-@keyword.import		keywords for including or exporting modules (e.g. `import`, `from` in Python)
-@keyword.type		keywords describing namespaces and composite types (e.g. `struct`, `enum`)
-@keyword.modifier	keywords modifying other constructs (e.g. `const`, `static`, `public`)
-@keyword.repeat		keywords related to loops (e.g. `for`, `while`)
+@keyword.function	keywords that define a function (e.g. `func`, `def`, `lambda`)
+@keyword.operator	operators that are English words (e.g. `and`, `or`, `new`)
+@keyword.import		keywords for including or exporting modules (e.g. `import`, `from`, `use`)
+@keyword.type		keywords describing namespaces and composite types (e.g. `struct`, `module`)
+@keyword.modifier	keywords modifying other constructs (e.g. `static`, or `const` for types)
+@keyword.repeat		keywords related to loops (e.g. `for`, `while`, `break`, `continue`)
 @keyword.return		keywords like `return` and `yield`
-@keyword.debug		keywords related to debugging
+@keyword.debug		keywords related to debugging (e.g. `assert`, `debugger`)
 @keyword.exception	keywords related to exceptions (e.g. `throw`, `catch`)
 ------------------------------------------------------------------------------
-@keyword.conditional	keywords related to conditionals (e.g. `if`, `else`)
+@keyword.conditional	keywords related to conditionals (e.g. `if`, `else`, `switch`, `case`)
 @keyword.conditional.ternary	ternary operator (e.g. `?`, `:`)
 ------------------------------------------------------------------------------
 @keyword.directive	various preprocessor directives and shebangs
 @keyword.directive.define	preprocessor definition directives
 ------------------------------------------------------------------------------
-@punctuation.delimiter	delimiters (e.g. `;`, `.`, `,`)
+@punctuation.delimiter	delimiters (e.g. `;`, `.`, `,`, `::`, or `->` for return types)
 @punctuation.bracket	brackets (e.g. `()`, `{}`, `[]`)
-@punctuation.special	special symbols (e.g. `{}` in string interpolation)
+@punctuation.special	special symbols (e.g. `{}` in string interpolation, `{{ }}` in templates)
 ------------------------------------------------------------------------------
 @comment		line and block comments
 @comment.documentation	comments documenting code
@@ -598,13 +595,13 @@ The language injection behavior can also be configured by some properties
 associated with patterns:
 
     • `injection.language` - can be used to hard-code the name of a specific
-    language.
+      language.
     • `injection.combined` - indicates that all of the matching nodes in the
-    tree should have their content parsed as one nested document.
+      tree should have their content parsed as one nested document.
     • `injection.include-children` - indicates that the `@injection.content`
-    node's entire text should be re-parsed, including the text of its child
-    nodes. By default, child nodes' text will be excluded from the injected
-    document.
+      node's entire text should be re-parsed, including the text of its
+      child nodes. By default, child nodes' text will be excluded from the
+      injected document.
     • `injection.self` - indicates that the node's text should be parsed with
       the same language as the node's LanguageTree.
     • `injection.parent` - indicates that the captured node’s text should
@@ -615,32 +612,117 @@ for large buffers. To disable injections for, e.g.,  `c`, just place an
 empty `queries/c/injections.scm` file in your 'runtimepath'.
 
 ==============================================================================
+TREESITTER KEYWORD MATCHING                                 *treesitter-match*
+
+Matching keywords, such as `if`, `else`, and `end` in Lua, are specified
+through queries named `match.scm`. If |treesitter-highlight| is active,
+|matchit| uses these queries for |matchit-%| and its other mappings. The match
+query allows you to specify the keywords using the following captures:
+
+    • `@match` - indicates that the captured node is a keyword (or a
+      delimiter) that has matching ones.
+    • `@match.scope` - indicates that the captured node contains matching
+      keywords. A `@match` only matches those with the same innermost
+      `@match.scope`.
+
+For example, the query >query
+
+    (if_statement) @match.scope
+    (if_statement
+      "end" @match)
+    [
+      "if"
+      "elseif"
+      "else"
+    ] @match
+<
+matches the keywords of each `if_statement` node. For the Lua code >lua
+
+    if a then
+      while b do
+        c()
+      end
+    else
+      if d then
+        e()
+      end
+    end
+<
+|matchit-%| goes from the first `if` to `else`, and from there to the last
+`end`. It skips the other keywords:
+
+    • The `end` of the loop is not captured, since it is a child of a
+      `while_statement`. If the query captured every `end`, |matchit-%| would
+      go to this one from the first `if`.
+    • The inner `if` and its `end` have a different innermost `@match.scope`,
+      which is the inner `if_statement`.
+
+A keyword such as `return` can occur any number of times in a function. To go
+from `return` to the `end` of the function, but not stop at each `return` on
+the way from `function` to `end`, use captures with an additional name:
+
+    • `@match.{name}` - like `@match`, but only matches those with the same
+      name and the same innermost `@match.scope.{name}`. |[%| and |]%| skip
+      these keywords.
+    • `@match.scope.{name}` - like `@match.scope`, but for both `@match` and
+      `@match.{name}`.
+
+For example, the following query matches `return` in Lua functions: >query
+
+    [
+      (function_declaration
+        "end" @match @match.function)
+      (function_definition
+        "end" @match @match.function)
+    ] @match.scope.function
+    "function" @match @match.function
+    "return" @match.function
+<
+Here, `function` and `end` have both captures. From these, |matchit-%| only
+goes to another `@match`. From a `return`, it goes to the next `return`, and
+from the last one to the `end`. If `function` and `end` were only captured as
+`@match`, it would go from the last `return` to the first one instead.
+
+The following names are used in queries for Nvim:
+
+    • `@match.function` - keywords that leave a function (e.g. `return`).
+    • `@match.loop` - keywords inside of a loop (e.g. `break`, or `do` after
+      the condition).
+    • `@match.case` - keywords for the cases of a statement with brackets
+      (e.g. `case` and `default` in C). If the statement ends with a keyword
+      instead (e.g. `esac` in shell scripts), use `@match`.
+
+Nvim includes match queries for C, Lua, Vimscript, and code blocks in help
+files. To disable them for, e.g., `c`, just place an empty
+`queries/c/match.scm` file in your 'runtimepath'.
+
+==============================================================================
 DEFAULTS                                                 *treesitter-defaults*
 
                                             *treesitter-incremental-selection*
-                                                                        *v_an*
-an                      Selects [count]th parent node.
+an                                                                      *v_an*
+                        Selects [count]th parent node.
 
                         If buffer has no treesitter parser,
                         falls back to |vim.lsp.buf.selection_range()|.
 
-                                                                        *v_in*
-in                      Selects [count]th previous (or first) child node.
+in                                                                      *v_in*
+                        Selects [count]th previous (or first) child node.
 
                         If buffer has no treesitter parser,
                         falls back to |vim.lsp.buf.selection_range()|.
 
-                                                                        *v_]n*
-]n                      Selects [count]th next node.
+]n                                                                      *v_]n*
+                        Selects [count]th next node.
 
-                                                                        *v_[n*
-[n                      Selects [count]th previous node.
+[n                                                                      *v_[n*
+                        Selects [count]th previous node.
 
-                                                                        *v_]N*
-]N                      Expands selection to [count]th next node.
+]N                                                                      *v_]N*
+                        Expands selection to [count]th next node.
 
-                                                                        *v_[N*
-[N                      Expands selection to [count]th previous node.
+[N                                                                      *v_[N*
+                        Expands selection to [count]th previous node.
 
 ==============================================================================
 VIM.TREESITTER                              *lua-treesitter* *vim.treesitter*
@@ -750,9 +832,9 @@ TSNode:end_()                                                  *TSNode:end_()*
     total byte count (all zero-based).
 
     Return (multiple): ~
-        (`integer`)
-        (`integer`)
-        (`integer`)
+      • (`integer`)
+      • (`integer`)
+      • (`integer`)
 
 TSNode:equal({node})                                          *TSNode:equal()*
     Check if {node} refers to the same node within the same tree.
@@ -911,10 +993,10 @@ TSNode:range({include_bytes})                                 *TSNode:range()*
       • `fun(self: TSNode, include_bytes: true): integer, integer, integer, integer, integer, integer`
 
     Return (multiple): ~
-        (`integer`)
-        (`integer`)
-        (`integer`)
-        (`integer`)
+      • (`integer`)
+      • (`integer`)
+      • (`integer`)
+      • (`integer`)
 
 TSNode:sexpr()                                                *TSNode:sexpr()*
     Get an S-expression representing the node as a string.
@@ -927,9 +1009,9 @@ TSNode:start()                                                *TSNode:start()*
     total byte count (all zero-based).
 
     Return (multiple): ~
-        (`integer`)
-        (`integer`)
-        (`integer`)
+      • (`integer`)
+      • (`integer`)
+      • (`integer`)
 
 TSNode:symbol()                                              *TSNode:symbol()*
     Get the node's type as a numerical id.
@@ -997,9 +1079,9 @@ get_captures({buf}, {start}, {stop})           *vim.treesitter.get_captures()*
     With {stop}, return captures that overlap the range. The stop position is
     excluded; a row number excludes that row. Empty ranges return no captures.
 
-    Each result includes the full captured node range, which may extend
-    outside the requested range. Returns an empty list if treesitter
-    highlighting is not active in {buf}.
+    Each result includes the full captured node range, adjusted by directives
+    such as `#offset!`, which may extend outside the requested range. Returns
+    an empty list if treesitter highlighting is not active in {buf}.
 
     Attributes: ~
         Since: 0.13.0
@@ -1055,10 +1137,10 @@ get_node_range({node_or_range})              *vim.treesitter.get_node_range()*
       • {node_or_range}  (`TSNode|Range4`) Node or table of positions
 
     Return (multiple): ~
-        (`integer`) start_row
-        (`integer`) start_col (byte offset)
-        (`integer`) end_row
-        (`integer`) end_col (byte offset)
+      • (`integer`) start_row
+      • (`integer`) start_col (byte offset)
+      • (`integer`) end_row
+      • (`integer`) end_col (byte offset)
 
 get_node_text({node}, {source}, {opts})       *vim.treesitter.get_node_text()*
     Gets the text corresponding to a given node
@@ -1089,8 +1171,8 @@ get_parser({buf}, {lang}, {opts})                *vim.treesitter.get_parser()*
       • {opts}  (`table?`) Options to pass to the created language tree
 
     Return (multiple): ~
-        (`vim.treesitter.LanguageTree?`) object to use for parsing
-        (`string?`) error message, if applicable
+      • (`vim.treesitter.LanguageTree?`) object to use for parsing
+      • (`string?`) error message, if applicable
 
 get_range({node}, {source}, {metadata})           *vim.treesitter.get_range()*
     Get the range of a |TSNode|. Can also supply {source} and {metadata} to
@@ -1250,8 +1332,8 @@ add({lang}, {opts})                            *vim.treesitter.language.add()*
                   language to load
 
     Return (multiple): ~
-        (`boolean?`) True if parser is loaded
-        (`string?`) Error if parser cannot be loaded
+      • (`boolean?`) True if parser is loaded
+      • (`string?`) Error if parser cannot be loaded
 
 get_filetypes({lang})                *vim.treesitter.language.get_filetypes()*
     Returns the filetypes for which a parser named {lang} is used.
